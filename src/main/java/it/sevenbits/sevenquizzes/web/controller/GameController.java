@@ -9,6 +9,9 @@ import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RequestMethod;
 import org.springframework.web.bind.annotation.ResponseBody;
 
+import java.util.HashMap;
+import java.util.Map;
+
 /**
  * Handles game related requests
  */
@@ -30,10 +33,12 @@ public class GameController {
      */
     @RequestMapping(path = "/rooms/{roomId}/game/start", method = RequestMethod.POST)
     @ResponseBody
-    public ResponseEntity<String> start() {
+    public ResponseEntity<Map<String, String>> start() {
         try {
+            Map<String, String> response = new HashMap<>();
             String questionId = gameService.start();
-            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(questionId);
+            response.put("questionId", questionId);
+            return ResponseEntity.ok().contentType(MediaType.APPLICATION_JSON).body(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
