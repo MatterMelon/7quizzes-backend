@@ -7,12 +7,12 @@ import java.util.List;
 public class QuestionDetails {
     private String questionId;
     private String questionText;
-    private List<Answer> answerList;
+    private List<Answer> answersList;
 
-    public QuestionDetails(String id, String questionText, List<Answer> answerList) {
+    public QuestionDetails(String id, String questionText, List<Answer> answersList) {
         this.questionId = id;
         this.questionText = questionText;
-        this.answerList = answerList;
+        this.answersList = answersList;
     }
 
     public String getQuestionId() {
@@ -24,6 +24,6 @@ public class QuestionDetails {
     }
 
     public List<Answer> getAnswerList() {
-        return answerList;
+        return answersList;
     }
 }
