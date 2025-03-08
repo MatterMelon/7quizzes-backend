@@ -1,9 +1,16 @@
 package it.sevenbits.sevenquizzes.web.model;
 
+/**
+ * A model for a response on a game start request
+ */
 public class GameStartResponse {
-    private String questionId;
+    private final String questionId;
 
-    public GameStartResponse(String id) {
+    /**
+     * Default constructor
+     * @param id id of the first question
+     */
+    public GameStartResponse(final String id) {
         questionId = id;
     }
 
