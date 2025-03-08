@@ -23,7 +23,7 @@ public class QuestionDetails {
         return questionText;
     }
 
-    public List<Answer> getAnswerList() {
+    public List<Answer> getAnswersList() {
         return answersList;
     }
 }
