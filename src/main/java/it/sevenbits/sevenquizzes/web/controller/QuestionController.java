@@ -42,7 +42,7 @@ public class QuestionController {
     public ResponseEntity<QuestionDetails> getQuestionDetailsById(
             @PathVariable final String roomId,
             @PathVariable final String questionId
-    ) {
+    ) throws Exception {
         Question question = questionService.getQuestionById(questionId);
         if (question == null) {
             return ResponseEntity.notFound().build();
