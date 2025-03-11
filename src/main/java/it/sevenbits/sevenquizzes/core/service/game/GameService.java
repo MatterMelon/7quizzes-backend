@@ -3,6 +3,8 @@ package it.sevenbits.sevenquizzes.core.service.game;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 
+import java.sql.SQLException;
+
 /**
  * Game service
  */
@@ -18,7 +20,7 @@ public class GameService implements IGameService {
     }
 
     @Override
-    public String start() {
+    public String start() throws SQLException {
         Question firstQuestion = questionRepository.getFirstQuestion();
         return firstQuestion.getQuestionId();
     }
