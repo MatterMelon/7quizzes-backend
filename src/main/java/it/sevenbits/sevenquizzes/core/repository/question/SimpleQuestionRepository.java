@@ -23,7 +23,7 @@ public class SimpleQuestionRepository implements IQuestionRepository {
      * Default constructor
      * @param answerRepository answer repository bean
      */
-    public SimpleQuestionRepository(final IAnswerRepository answerRepository) {
+    public SimpleQuestionRepository(final IAnswerRepository answerRepository) throws Exception {
         Random rand = new Random();
         for (int i = 0; i < questionCount; i++) {
             String questionId = getNextId();
@@ -31,7 +31,7 @@ public class SimpleQuestionRepository implements IQuestionRepository {
             List<Answer> answerList = new ArrayList<>();
 
             for (int j = 0; j < answerCount; j++) {
-                Answer answer = answerRepository.createAnswer("Answer " + (j + 1));
+                Answer answer = answerRepository.createAnswer("Answer " + (j + 1), questionId);
                 answerList.add(answer);
             }
 
