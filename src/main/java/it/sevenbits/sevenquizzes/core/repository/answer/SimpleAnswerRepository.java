@@ -17,9 +17,9 @@ public class SimpleAnswerRepository implements IAnswerRepository {
     }
 
     @Override
-    public Answer createAnswer(final String text) {
+    public Answer createAnswer(final String text, final String questionId) {
         String id = getNextId();
-        Answer newAnswer = new Answer(id, text);
+        Answer newAnswer = new Answer(id, text, questionId);
         answers.put(id, newAnswer);
         return newAnswer;
     }

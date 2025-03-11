@@ -11,5 +11,5 @@ public interface IAnswerRepository {
      * @param text answer text
      * @return new answer
      */
-    Answer createAnswer(String text);
+    Answer createAnswer(String text, String questionId) throws Exception;
 }
