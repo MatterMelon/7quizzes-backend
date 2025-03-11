@@ -2,6 +2,8 @@ package it.sevenbits.sevenquizzes.core.repository.question;
 
 import it.sevenbits.sevenquizzes.core.model.Question;
 
+import java.sql.SQLException;
+
 /**
  * Question repositroy
  */
@@ -11,18 +13,18 @@ public interface IQuestionRepository {
      * @param id question id
      * @return question
      */
-    Question getQuestionById(String id);
+    Question getQuestionById(String id) throws Exception;
 
     /**
      * Returns the first question from the repository
      * @return first question
      */
-    Question getFirstQuestion();
+    Question getFirstQuestion() throws SQLException;
 
     /**
      * Returns an id of the next question
      * @param currentQuestionId id of the current question
      * @return next question id
      */
-    String getNextQuestionId(String currentQuestionId);
+    String getNextQuestionId(String currentQuestionId) throws SQLException;
 }
