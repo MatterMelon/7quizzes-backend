@@ -1,9 +1,11 @@
 package it.sevenbits.sevenquizzes.config;
 
+import it.sevenbits.sevenquizzes.core.repository.answer.DatabaseAnswerRepository;
 import it.sevenbits.sevenquizzes.core.repository.answer.IAnswerRepository;
 import it.sevenbits.sevenquizzes.core.repository.answer.SimpleAnswerRepository;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.game.SimpleGameRepository;
+import it.sevenbits.sevenquizzes.core.repository.question.DatabaseQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.SimpleQuestionRepository;
 import org.springframework.context.annotation.Bean;
@@ -21,7 +23,7 @@ public class RepositoryConfig {
      */
     @Bean
     public IAnswerRepository answerRepository() {
-        return new SimpleAnswerRepository();
+        return new DatabaseAnswerRepository();
     }
 
     /**
@@ -30,8 +32,8 @@ public class RepositoryConfig {
      * @return question repo bean
      */
     @Bean
-    public IQuestionRepository questionRepository(final IAnswerRepository answerRepository) {
-        return new SimpleQuestionRepository(answerRepository);
+    public IQuestionRepository questionRepository(final IAnswerRepository answerRepository) throws Exception {
+        return new DatabaseQuestionRepository();
     }
 
     /**
