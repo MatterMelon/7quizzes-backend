@@ -5,6 +5,8 @@ import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 
+import java.sql.SQLException;
+
 /**
  * Question service interface
  */
@@ -23,12 +25,12 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public Question getQuestionById(final String id) {
+    public Question getQuestionById(final String id) throws Exception {
         return questionRepository.getQuestionById(id);
     }
 
     @Override
-    public void answer(final String questionId, final String answerId) {
+    public void answer(final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
         if (correctAnswerId.equals(answerId)) {
@@ -41,7 +43,7 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public String getNextQuestionId(final String currentQuestionId) {
+    public String getNextQuestionId(final String currentQuestionId) throws SQLException {
         return questionRepository.getNextQuestionId(currentQuestionId);
     }
 }
