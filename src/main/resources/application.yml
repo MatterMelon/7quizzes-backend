@@ -2,8 +2,7 @@ server:
   port: 8080
 spring:
   datasource:
-    tasks:
-      jdbcUrl: jdbc:postgresql://localhost:5432/eisetasks
-      username: someuser
-      password: somepassword
-      driver-class-name: org.postgresql.Driver
+    url: jdbc:postgresql://localhost:5432/sevenquizzes
+    username: dev
+    password: dev
+    driver-class-name: org.postgresql.Driver
