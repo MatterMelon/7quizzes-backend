@@ -3,154 +3,81 @@ package it.sevenbits.sevenquizzes.core.repository.question;
 import it.sevenbits.sevenquizzes.core.model.Answer;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.answer.IAnswerRepository;
+import org.springframework.jdbc.core.JdbcOperations;
 
-import java.sql.*;
-import java.util.*;
+import java.sql.SQLException;
+import java.util.List;
 
+/**
+ * Database implementation of the question repo
+ */
 public class DatabaseQuestionRepository implements IQuestionRepository {
-    private final int questionCount = 10;
-    private final int answerCount = 4;
+    private JdbcOperations jdbcOperations;
+    private IAnswerRepository answerRepository;
 
-//    public DatabaseQuestionRepository(final IAnswerRepository answerRepository) throws Exception {
-//        Random rand = new Random();
-//
-//        Connection connection = getConnection();
-//        String sql = "INSERT INTO question (uid, text, correct_answer_id, score) VALUES (?, ?, ?, ?)";
-//
-//
-//        for (int i = 0; i < questionCount; i++) {
-//            String questionId = getNextId();
-//            String questionText = "Question " + (i + 1);
-//            List<Answer> answerList = new ArrayList<>();
-//
-//            for (int j = 0; j < answerCount; j++) {
-//                Answer answer = answerRepository.createAnswer("Answer " + (j + 1), questionId);
-//                answerList.add(answer);
-//            }
-//
-//            int correctAnswerIndex = rand.nextInt(answerList.size());
-//            Answer correctAnswer = answerList.get(correctAnswerIndex);
-//            String correctAnswerId = correctAnswer.getAnswerId();
-//
-//            PreparedStatement statement = connection.prepareStatement(sql);
-//            statement.setString(1, questionId);
-//            statement.setString(2, questionText);
-//            statement.setString(3, correctAnswerId);
-//            statement.setInt(4, 1);
-//            statement.execute();
-//            statement.close();
-//        }
-//        connection.close();
-//    }
-
-    private String getNextId() {
-        return UUID.randomUUID().toString();
-    }
-
-    private Connection getConnection() throws SQLException {
-        String url = "jdbc:postgresql://localhost/sevenquizzes";
-        String username = "dev";
-        String password = "dev";
-
-        return DriverManager.getConnection(url, username, password);
-    }
-
-    private List<Answer> getAnswerListByQuestionId(final String questionId) throws SQLException {
-        List<Answer> answerList = new LinkedList<>();
-
-        Connection connection = getConnection();
-
-        String sql = "SELECT * from answer WHERE question_id = ?";
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, questionId);
-        ResultSet resultSet = statement.executeQuery();
-
-        while (resultSet.next()) {
-            Answer answer = new Answer(
-                    resultSet.getString(1),
-                    resultSet.getString(2),
-                    resultSet.getString(3)
-            );
-            answerList.add(answer);
-        }
-
-        resultSet.close();
-        connection.close();
-
-        return answerList;
+    /**
+     * Default constructor
+     * @param jdbcOperations jdbcOperations
+     * @param answerRepository answerRepository
+     */
+    public DatabaseQuestionRepository(final JdbcOperations jdbcOperations, final IAnswerRepository answerRepository) {
+        this.jdbcOperations = jdbcOperations;
+        this.answerRepository = answerRepository;
     }
 
     @Override
-    public Question getQuestionById(final String id) throws SQLException {
-        Connection connection = getConnection();
-
-        String sql = "SELECT uid, text, correct_answer_id, score from question WHERE uid = ?";
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, id);
-        ResultSet resultSet = statement.executeQuery();
-
-        if (!resultSet.next()) {
-            return null;
-        }
-
-        List<Answer> answerList = getAnswerListByQuestionId(id);
-
-        Question question = new Question(
-                resultSet.getString(1),
-                resultSet.getString(2),
-                answerList,
-                resultSet.getString(3),
-                resultSet.getInt(4)
-        );
-
-        statement.close();
-        connection.close();
-
-        return question;
+    public Question getQuestionById(final String id) throws Exception {
+        List<Answer> answerList = answerRepository.getAnswerListByQuestionId(id);
+        return jdbcOperations.queryForObject(
+                "SELECT uid, text, correct_answer_id, score from question WHERE uid = ?",
+                (resultSet, i) -> {
+                    String uid = resultSet.getString("uid");
+                    String text = resultSet.getString("text");
+                    String correctAnswerId = resultSet.getString("correct_answer_id");
+                    int score = resultSet.getInt("score");
+                    return new Question(
+                            uid,
+                            text,
+                            answerList,
+                            correctAnswerId,
+                            score
+                    );
+                },
+                id);
     }
 
     @Override
     public Question getFirstQuestion() throws SQLException {
-        Connection connection = getConnection();
-
-        Statement statement = connection.createStatement();
-        String sql = "SELECT uid, text, correct_answer_id, score FROM question WHERE id = 1";
-        ResultSet resultSet = statement.executeQuery(sql);
-
-        if (!resultSet.next()) {
-            return null;
-        }
-
-        String questionId = resultSet.getString(1);
-        List<Answer> answerList = getAnswerListByQuestionId(questionId);
-
-        Question question = new Question(
-                questionId,
-                resultSet.getString(2),
-                answerList,
-                resultSet.getString(3),
-                resultSet.getInt(4)
-        );
-
-        statement.close();
-        connection.close();
-
-        return question;
+        return jdbcOperations.queryForObject(
+                "SELECT uid, text, correct_answer_id, score FROM question WHERE id = 1",
+                (resultSet, i) -> {
+                    String uid = resultSet.getString("uid");
+                    String text = resultSet.getString("text");
+                    List<Answer> answerList;
+                    try {
+                        answerList = answerRepository.getAnswerListByQuestionId(uid);
+                    } catch (Exception e) {
+                        throw new RuntimeException(e);
+                    }
+                    String correctAnswerId = resultSet.getString("correct_answer_id");
+                    int score = resultSet.getInt("score");
+                    return new Question(
+                            uid,
+                            text,
+                            answerList,
+                            correctAnswerId,
+                            score
+                    );
+                });
     }
 
     @Override
     public String getNextQuestionId(final String currentQuestionId) throws SQLException {
-        Connection connection = getConnection();
-
-        String sql = "SELECT * FROM question WHERE id > (SELECT id FROM question WHERE uid=?) ORDER BY id ASC LIMIT 1";
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, currentQuestionId);
-        ResultSet resultSet = statement.executeQuery();
-
-        if (!resultSet.next()) {
-            return null;
-        }
-
-        return resultSet.getString(1);
+        return jdbcOperations.queryForObject(
+                "SELECT * FROM question WHERE id > (SELECT id FROM question WHERE uid=?) ORDER BY id ASC LIMIT 1",
+                (resultSet, i) -> {
+                    return  resultSet.getString(1);
+                },
+                currentQuestionId);
     }
 }

@@ -1,42 +1,38 @@
 package it.sevenbits.sevenquizzes.core.repository.answer;
 
 import it.sevenbits.sevenquizzes.core.model.Answer;
+import org.springframework.jdbc.core.JdbcOperations;
 
-import java.sql.Connection;
-import java.sql.DriverManager;
-import java.sql.PreparedStatement;
 import java.sql.SQLException;
-import java.util.UUID;
+import java.util.List;
 
+/**
+ *
+ */
 public class DatabaseAnswerRepository implements IAnswerRepository {
-    private String getNextId() {
-        return UUID.randomUUID().toString();
+    private JdbcOperations jdbcOperations;
+
+    /**
+     * Default constructor
+     * @param jdbcOperations jdbcOperations
+     */
+    public DatabaseAnswerRepository(final JdbcOperations jdbcOperations) {
+        this.jdbcOperations = jdbcOperations;
     }
 
-    private Connection getConnection() throws SQLException {
-        String url = "jdbc:postgresql://localhost/sevenquizzes";
-        String username = "dev";
-        String password = "dev";
-
-        return DriverManager.getConnection(url, username, password);
-    }
-
-    @Override
-    public Answer createAnswer(final String text, final String questionId) throws SQLException {
-        String newAnswerId = getNextId();
-
-        Connection connection = getConnection();
-
-        String sql = "INSERT INTO answer (id, text, question_id) VALUES (?, ?, ?)";
-        PreparedStatement statement = connection.prepareStatement(sql);
-        statement.setString(1, newAnswerId);
-        statement.setString(2, text);
-        statement.setString(3, questionId);
-        statement.execute();
-        statement.close();
-
-        connection.close();
-
-        return new Answer(newAnswerId, text, questionId);
+    /**
+     * returns a list of answers of the certain question
+     * @param questionId question od
+     * @return answer list
+     * @throws SQLException e
+     */
+    public List<Answer> getAnswerListByQuestionId(final String questionId) throws SQLException {
+        return jdbcOperations.query(
+                "SELECT * from answer WHERE question_id = ?",
+                (resultSet, i) -> {
+                    String id = resultSet.getString("id");
+                    String text = resultSet.getString("text");
+                    return new Answer(id, text, questionId);
+                }, questionId);
     }
 }

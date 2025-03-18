@@ -4,6 +4,7 @@ import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 
 import java.sql.SQLException;
 
@@ -30,16 +31,24 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public void answer(final String questionId, final String answerId) throws Exception {
+    public AnswerResponse answer(final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
+        Game game = gameRepository.getGames().get(0);
+        int totalScore = game.getTotalScore();
+
         if (correctAnswerId.equals(answerId)) {
-
-            // Берем пока что единстенную игру
-            Game game = gameRepository.getGames().get(0);
-
-            game.addScore(question.getScore());
+            int newScore = game.getTotalScore() + question.getScore();
+            gameRepository.changeGameScore(game.getId(), newScore);
+            totalScore = newScore;
         }
+
+        return new AnswerResponse(
+                question.getCorrectAnswerId(),
+                getNextQuestionId(questionId),
+                totalScore,
+                question.getScore()
+        );
     }
 
     @Override

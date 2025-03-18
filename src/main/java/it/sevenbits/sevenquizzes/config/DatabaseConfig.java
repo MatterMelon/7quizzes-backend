@@ -10,18 +10,32 @@ import org.springframework.jdbc.core.JdbcTemplate;
 
 import javax.sql.DataSource;
 
+/**
+ * Database configuration
+ */
 @Configuration
 public class DatabaseConfig {
+    /**
+     * data source
+     * @return datasource
+     */
     @Bean
+    @Qualifier("dataSource")
     @ConfigurationProperties(prefix = "spring.datasource")
     public DataSource dataSource() {
         return DataSourceBuilder.create().build();
     }
 
+    /**
+     * jdbcOperations
+     * @param dataSource dataSource
+     * @return template
+     */
     @Bean
+    @Qualifier("jdbcOperations")
     public JdbcOperations jdbcOperations(
             @Qualifier("dataSource")
-            DataSource dataSource
+            final DataSource dataSource
     ) {
         return new JdbcTemplate(dataSource);
     }

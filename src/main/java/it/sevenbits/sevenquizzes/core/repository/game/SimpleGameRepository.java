@@ -19,7 +19,7 @@ public class SimpleGameRepository implements IGameRepository {
      */
     public SimpleGameRepository() {
         String id = getNextId();
-        Game game = new Game(id);
+        Game game = new Game(id, 0);
         games.put(id, game);
     }
 
@@ -35,5 +35,11 @@ public class SimpleGameRepository implements IGameRepository {
     @Override
     public Game getGameById(final String id) {
         return games.get(id);
+    }
+
+    @Override
+    public void changeGameScore(final String gameId, final int score) {
+        Game game = games.get(gameId);
+        game.addScore(score);
     }
 }

@@ -9,6 +9,7 @@ public interface IGameService {
     /**
      * Starts a new game
      * @return id of the first question
+     * @throws SQLException e
      */
     String start() throws SQLException;
 }

@@ -20,4 +20,11 @@ public interface IGameRepository {
      * @return game
      */
     Game getGameById(String id);
+
+    /**
+     * Changes game's score
+     * @param score score
+     * @param gameId game id
+     */
+    void changeGameScore(String gameId, int score);
 }

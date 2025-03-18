@@ -10,10 +10,11 @@ public class Game {
     /**
      * Default constructor
      * @param id game id
+     * @param totalScore score
      */
-    public Game(final String id) {
+    public Game(final String id, final int totalScore) {
         this.id = id;
-        this.totalScore = 0;
+        this.totalScore = totalScore;
     }
 
     public String getId() {

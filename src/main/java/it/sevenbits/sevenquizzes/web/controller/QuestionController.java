@@ -1,9 +1,9 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
-import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.web.model.AnswerIdBody;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 import it.sevenbits.sevenquizzes.web.model.QuestionDetails;
 import org.springframework.http.HttpStatus;
@@ -37,6 +37,7 @@ public class QuestionController {
      * @param roomId room id
      * @param questionId question id
      * @return question
+     * @throws Exception e
      */
     @GetMapping(path = "rooms/{roomId}/game/question/{questionId}")
     public ResponseEntity<QuestionDetails> getQuestionDetailsById(
@@ -67,23 +68,10 @@ public class QuestionController {
     public ResponseEntity<AnswerResponse> answer(
             @PathVariable final String roomId,
             @PathVariable final String questionId,
-            @RequestBody final String answerId
+            @RequestBody final AnswerIdBody answerId
     ) {
         try {
-            questionService.answer(questionId, answerId);
-
-            Question question = questionService.getQuestionById(questionId);
-
-            // Берем пока что единственную замоканную игру
-            Game game = gameRepository.getGames().get(0);
-
-            AnswerResponse response = new AnswerResponse(
-                    question.getCorrectAnswerId(),
-                    questionService.getNextQuestionId(questionId),
-                    game.getTotalScore(),
-                    question.getScore()
-            );
-
+            AnswerResponse response = questionService.answer(questionId, answerId.getAnswerId());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
