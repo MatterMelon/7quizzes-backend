@@ -2,7 +2,7 @@ server:
   port: 8080
 spring:
   datasource:
-    url: jdbc:postgresql://localhost:5432/sevenquizzes
+    jdbcUrl: jdbc:postgresql://localhost:5432/sevenquizzes
     username: dev
     password: dev
     driver-class-name: org.postgresql.Driver
