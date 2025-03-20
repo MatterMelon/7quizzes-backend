@@ -1,6 +1,7 @@
 package it.sevenbits.sevenquizzes.config;
 
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.boot.autoconfigure.flyway.FlywayDataSource;
 import org.springframework.boot.context.properties.ConfigurationProperties;
 import org.springframework.boot.jdbc.DataSourceBuilder;
 import org.springframework.context.annotation.Bean;
@@ -20,6 +21,7 @@ public class DatabaseConfig {
      * @return datasource
      */
     @Bean
+    @FlywayDataSource
     @Qualifier("dataSource")
     @ConfigurationProperties(prefix = "spring.datasource")
     public DataSource dataSource() {
