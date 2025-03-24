@@ -6,6 +6,8 @@ import it.sevenbits.sevenquizzes.core.repository.game.DatabaseGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.DatabaseQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.core.repository.room.DatabaseRoomRepository;
+import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import org.springframework.beans.factory.annotation.Qualifier;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
@@ -48,5 +50,10 @@ public class RepositoryConfig {
     @Bean
     public IGameRepository gameRepository(@Qualifier("jdbcOperations") final JdbcOperations jdbcOperations) {
         return new DatabaseGameRepository(jdbcOperations);
+    }
+
+    @Bean
+    public IRoomRepository roomRepository(@Qualifier("jdbcOperations") final JdbcOperations jdbcOperations) {
+        return new DatabaseRoomRepository(jdbcOperations);
     }
 }
