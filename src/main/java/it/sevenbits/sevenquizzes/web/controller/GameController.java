@@ -1,11 +1,18 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
+import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
+import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
+import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
+import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
 import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
+import it.sevenbits.sevenquizzes.web.model.PlayerId;
+import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RestController;
+import org.springframework.web.bind.annotation.*;
+
+import java.util.ArrayList;
 
 /**
  * Handles game related requests
@@ -13,6 +20,7 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class GameController {
     private final IGameService gameService;
+    private final int questionCount = 4;
 
     /**
      * Default constructor
@@ -22,16 +30,43 @@ public class GameController {
         this.gameService = gameService;
     }
 
+    @GetMapping(path = "rooms/{roomId}/game")
+    public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) {
+        Game game = gameService.getGameByRoomId(roomId);
+        PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
+        ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
+        playerScoreInfoArrayList.add(playerScore);
+
+        GameInfoResponse response = new GameInfoResponse(
+                game.getStatus(),
+                "",
+                0,
+                questionCount,
+                playerScoreInfoArrayList
+        );
+
+        return ResponseEntity.ok(response);
+    }
+
     /**
      * Starts a game
+     * @param roomId room id
+     * @param playerId player id
      * @return first question id
      */
     @PostMapping(path = "/rooms/{roomId}/game/start")
-    public ResponseEntity<GameStartResponse> start() {
+    public ResponseEntity<GameStartResponse> start(
+            @PathVariable final String roomId,
+            @RequestBody final PlayerId playerId
+            ) {
         try {
-            String questionId = gameService.start();
+            String questionId = gameService.start(roomId, playerId.getPlayerId(), questionCount);
             GameStartResponse response = new GameStartResponse(questionId);
             return ResponseEntity.ok(response);
+        } catch (RoomNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (GameIsAlreadyRunningException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
