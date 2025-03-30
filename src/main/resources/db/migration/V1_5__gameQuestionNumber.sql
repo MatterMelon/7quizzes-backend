@@ -1,0 +1,1 @@
+ALTER TABLE game_question ADD question_number int;
