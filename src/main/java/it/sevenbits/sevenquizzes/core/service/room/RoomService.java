@@ -3,6 +3,7 @@ package it.sevenbits.sevenquizzes.core.service.room;
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
+import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 
 import java.util.List;
 
@@ -14,7 +15,7 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public List<Room> getAllRooms() {
+    public List<GetRoomsResponse> getAllRooms() {
         return roomRepository.getAllRooms();
     }
 
