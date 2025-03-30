@@ -2,10 +2,7 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
-import it.sevenbits.sevenquizzes.web.model.CreateRoomRequestBody;
-import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
-import it.sevenbits.sevenquizzes.web.model.GetRoomResponse;
-import it.sevenbits.sevenquizzes.web.model.PlayerId;
+import it.sevenbits.sevenquizzes.web.model.*;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
@@ -21,8 +18,8 @@ public class RoomController {
     }
 
     @GetMapping(path = "/rooms")
-    public ResponseEntity<List<Room>> getAllRooms() {
-        List<Room> rooms = roomService.getAllRooms();
+    public ResponseEntity<List<GetRoomsResponse>> getAllRooms() {
+        List<GetRoomsResponse> rooms = roomService.getAllRooms();
         return ResponseEntity.ok(rooms);
     }
 
