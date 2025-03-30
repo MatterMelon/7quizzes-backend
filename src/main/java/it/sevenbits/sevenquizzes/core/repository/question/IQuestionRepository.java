@@ -3,31 +3,40 @@ package it.sevenbits.sevenquizzes.core.repository.question;
 import it.sevenbits.sevenquizzes.core.model.Question;
 
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Question repositroy
  */
 public interface IQuestionRepository {
+    int getQuestionCount();
+
+    List<Question> pickRandomQuestions(int amount);
+
     /**
      * Returns a question by its id
-     * @param id question id
+     * @param questionId question id
      * @return question
      * @throws Exception e
      */
-    Question getQuestionById(String id) throws Exception;
+    Question getQuestionById(String questionId) throws Exception;
+
+    Question getQuestionByNumber(int number);
 
     /**
      * Returns the first question from the repository
+     * @param gameId game id
      * @return first question
      * @throws SQLException e
      */
-    Question getFirstQuestion() throws SQLException;
+    Question getFirstGameQuestion(String gameId) throws SQLException;
 
     /**
      * Returns an id of the next question
      * @param currentQuestionId id of the current question
+     * @param gameId id of the game to operate with
      * @return next question id
      * @throws SQLException e
      */
-    String getNextQuestionId(String currentQuestionId) throws SQLException;
+    String getNextGameQuestionId(String gameId, String currentQuestionId) throws SQLException;
 }

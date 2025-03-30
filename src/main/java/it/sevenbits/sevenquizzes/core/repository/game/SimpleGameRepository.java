@@ -1,6 +1,7 @@
 package it.sevenbits.sevenquizzes.core.repository.game;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.Question;
 
 import java.util.ArrayList;
 import java.util.HashMap;
@@ -19,7 +20,7 @@ public class SimpleGameRepository implements IGameRepository {
      */
     public SimpleGameRepository() {
         String id = getNextId();
-        Game game = new Game(id, 0);
+        Game game = new Game(id, "", "", 0, "");
         games.put(id, game);
     }
 
@@ -38,8 +39,33 @@ public class SimpleGameRepository implements IGameRepository {
     }
 
     @Override
+    public Game getGameByRoomId(String id) {
+        return null;
+    }
+
+    @Override
     public void changeGameScore(final String gameId, final int score) {
         Game game = games.get(gameId);
         game.addScore(score);
+    }
+
+    @Override
+    public void changeGameStatus(final String gameId, final String status) {
+
+    }
+
+    @Override
+    public void deleteGame(final String gameId) {
+
+    }
+
+    @Override
+    public Game createGame(final String roomId, final String playerId) {
+        return null;
+    }
+
+    @Override
+    public void fillGameWithQuestions(final String gameId, final List<Question> questions) {
+
     }
 }

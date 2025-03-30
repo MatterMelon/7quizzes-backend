@@ -7,5 +7,6 @@ import java.util.List;
 public interface IRoomRepository {
     List<Room> getAllRooms();
     Room getRoomById(String id);
-    void createRoom(String id, String name);
+    Room createRoom(String name, String playerId);
+    void leaveRoom(String playerId);
 }

@@ -14,17 +14,32 @@ public class SimpleQuestionRepository implements IQuestionRepository {
     private final Map<String, Question> questions = new LinkedHashMap<>();
 
     @Override
-    public Question getQuestionById(final String id) {
-        return questions.get(id);
+    public int getQuestionCount() {
+        return 0;
     }
 
     @Override
-    public Question getFirstQuestion() {
+    public List<Question> pickRandomQuestions(int amount) {
+        return List.of();
+    }
+
+    @Override
+    public Question getQuestionById(final String questionId) {
+        return questions.get(questionId);
+    }
+
+    @Override
+    public Question getQuestionByNumber(int number) {
+        return null;
+    }
+
+    @Override
+    public Question getFirstGameQuestion(final String gameId) {
         return questions.entrySet().iterator().next().getValue();
     }
 
     @Override
-    public String getNextQuestionId(final String currentQuestionId) {
+    public String getNextGameQuestionId(final String gameId, final String currentQuestionId) {
         if (questions.isEmpty()) {
             return null;
         }

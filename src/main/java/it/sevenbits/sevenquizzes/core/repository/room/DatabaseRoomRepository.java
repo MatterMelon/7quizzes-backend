@@ -4,9 +4,15 @@ import it.sevenbits.sevenquizzes.core.model.Room;
 import org.springframework.jdbc.core.JdbcOperations;
 
 import java.util.List;
+import java.util.UUID;
 
 public class DatabaseRoomRepository implements IRoomRepository {
     private JdbcOperations jdbcOperations;
+
+    private String getNextId() {
+        return UUID.randomUUID().toString();
+    }
+
 
     public DatabaseRoomRepository(final JdbcOperations jdbcOperations) {
         this.jdbcOperations = jdbcOperations;
@@ -19,7 +25,8 @@ public class DatabaseRoomRepository implements IRoomRepository {
                 (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String name = resultSet.getString("name");
-                    return new Room(id, name);
+                    String playerId = resultSet.getString("player_id");
+                    return new Room(id, name, playerId);
                 });
     }
 
@@ -29,13 +36,25 @@ public class DatabaseRoomRepository implements IRoomRepository {
                 "SELECT * FROM room WHERE id = ?", (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String name = resultSet.getString("name");
-                    return new Room(id, name);
+                    String playerId = resultSet.getString("player_id");
+                    return new Room(id, name, playerId);
                 }, roomId
         );
     }
 
     @Override
-    public void createRoom(final String id, final String name) {
-        jdbcOperations.update("INSERT INTO room (id, name) VALUES (? , ?)", id, name);
+    public Room createRoom(final String name, final String playerId) {
+        String id = getNextId();
+        jdbcOperations.update("INSERT INTO room (id, name, player_id) VALUES (?, ?, ?)", id, name, playerId);
+        return new Room(id, name, playerId);
+    }
+
+    @Override
+    public void leaveRoom(final String playerId) {
+        jdbcOperations.update(
+                "UPDATE room SET player_id = ? WHERE player_id = ?",
+                "",
+                playerId
+        );
     }
 }
