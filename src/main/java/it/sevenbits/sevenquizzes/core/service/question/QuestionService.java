@@ -1,6 +1,7 @@
 package it.sevenbits.sevenquizzes.core.service.question;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
@@ -31,11 +32,12 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public AnswerResponse answer(final String questionId, final String answerId) throws Exception {
+    public AnswerResponse answer(final String roomId, final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
-        Game game = gameRepository.getGames().get(0);
+        Game game = gameRepository.getGameByRoomId(roomId);
         int totalScore = game.getTotalScore();
+        String nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
 
         if (correctAnswerId.equals(answerId)) {
             int newScore = game.getTotalScore() + question.getScore();
@@ -43,16 +45,20 @@ public class QuestionService implements IQuestionService {
             totalScore = newScore;
         }
 
+        if (nextQuestionId == null) {
+            gameRepository.changeGameStatus(game.getId(), GameStatus.FINISHED);
+        }
+
         return new AnswerResponse(
                 question.getCorrectAnswerId(),
-                getNextQuestionId(questionId),
+                nextQuestionId,
                 totalScore,
                 question.getScore()
         );
     }
 
     @Override
-    public String getNextQuestionId(final String currentQuestionId) throws SQLException {
-        return questionRepository.getNextQuestionId(currentQuestionId);
+    public String getNextGameQuestionId(final String gameId, final String currentQuestionId) throws SQLException {
+        return questionRepository.getNextGameQuestionId(gameId, currentQuestionId);
     }
 }

@@ -19,18 +19,20 @@ public interface IQuestionService {
 
     /**
      * Answer a question. Checks if the answer is correct and if so, adds score to the game
+     * @param roomId id of the room
      * @param questionId id of the question
      * @param answerId answer id
      * @throws Exception e
      * @return answer response object
      */
-    AnswerResponse answer(String questionId, String answerId) throws Exception;
+    AnswerResponse answer(String roomId, String questionId, String answerId) throws Exception;
 
     /**
      * Returns an id of the next question
       * @param currentQuestionId id of the current question
+     * @param gameId id of the game
      * @throws SQLException e
      * @return next question id
      */
-    String getNextQuestionId(String currentQuestionId) throws SQLException;
+    String getNextGameQuestionId(String gameId, String currentQuestionId) throws SQLException;
 }

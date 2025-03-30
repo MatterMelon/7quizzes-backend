@@ -2,6 +2,7 @@ package it.sevenbits.sevenquizzes.core.service.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
+import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
 
 import java.util.List;
 
@@ -23,7 +24,13 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public void createRoom(final String id, final String name) {
-        roomRepository.createRoom(id, name);
+    public CreateRoomResponse createRoom(final String name, final String playerId) {
+        Room room = roomRepository.createRoom(name, playerId);
+        return new CreateRoomResponse(room.getId(), room.getName(), playerId);
+    }
+
+    @Override
+    public void leaveRoom(final String playerId) {
+        roomRepository.leaveRoom(playerId);
     }
 }
