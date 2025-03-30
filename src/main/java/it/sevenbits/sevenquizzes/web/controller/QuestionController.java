@@ -71,7 +71,7 @@ public class QuestionController {
             @RequestBody final AnswerIdBody answerId
     ) {
         try {
-            AnswerResponse response = questionService.answer(questionId, answerId.getAnswerId());
+            AnswerResponse response = questionService.answer(roomId, questionId, answerId.getAnswerId());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
