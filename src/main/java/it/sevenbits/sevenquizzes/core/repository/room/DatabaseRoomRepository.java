@@ -1,6 +1,7 @@
 package it.sevenbits.sevenquizzes.core.repository.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
+import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 import org.springframework.jdbc.core.JdbcOperations;
 
 import java.util.List;
@@ -19,14 +20,13 @@ public class DatabaseRoomRepository implements IRoomRepository {
     }
 
     @Override
-    public List<Room> getAllRooms() {
+    public List<GetRoomsResponse> getAllRooms() {
         return jdbcOperations.query(
                 "SELECT * FROM room",
                 (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String name = resultSet.getString("name");
-                    String playerId = resultSet.getString("player_id");
-                    return new Room(id, name, playerId);
+                    return new GetRoomsResponse(id, name);
                 });
     }
 
