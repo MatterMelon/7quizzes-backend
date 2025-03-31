@@ -6,11 +6,20 @@ import java.sql.SQLException;
 import java.util.List;
 
 /**
- * Question repositroy
+ * Question repository
  */
 public interface IQuestionRepository {
+    /**
+     * Gets a count of questions in the question table
+     * @return question count
+     */
     int getQuestionCount();
 
+    /**
+     * Picks random questions from question table
+     * @param amount question amount to pick
+     * @return questions list
+     */
     List<Question> pickRandomQuestions(int amount);
 
     /**
@@ -21,6 +30,11 @@ public interface IQuestionRepository {
      */
     Question getQuestionById(String questionId) throws Exception;
 
+    /**
+     * Gets a question by its index in the table
+     * @param number question index
+     * @return question
+     */
     Question getQuestionByNumber(int number);
 
     /**

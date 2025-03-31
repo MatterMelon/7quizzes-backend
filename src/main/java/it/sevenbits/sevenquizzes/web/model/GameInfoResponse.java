@@ -2,13 +2,24 @@ package it.sevenbits.sevenquizzes.web.model;
 
 import java.util.ArrayList;
 
+/**
+ * Model for a Game Info response
+ */
 public class GameInfoResponse {
-    private String status;
-    private String questionId;
-    private int questionNumber;
-    private int questionsCount;
-    private ArrayList<PlayerScoreInfo> playersScore;
+    private final String status;
+    private final String questionId;
+    private final int questionNumber;
+    private final int questionsCount;
+    private final ArrayList<PlayerScoreInfo> playersScore;
 
+    /**
+     * Default constructor
+     * @param status game status
+     * @param questionId first question id
+     * @param questionNumber current question number???
+     * @param questionCount question count
+     * @param playersScore players score
+     */
     public GameInfoResponse(
             final String status,
             final String questionId,

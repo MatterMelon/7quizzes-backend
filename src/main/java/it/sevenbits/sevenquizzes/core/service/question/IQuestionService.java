@@ -36,5 +36,11 @@ public interface IQuestionService {
      */
     String getNextGameQuestionId(String gameId, String currentQuestionId) throws SQLException;
 
+    /**
+     * Gets a first question of the game
+     * @param gameId game id
+     * @return question
+     * @throws SQLException exception
+     */
     Question getFirstGameQuestion(String gameId) throws SQLException;
 }

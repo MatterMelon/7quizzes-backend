@@ -52,6 +52,11 @@ public class RepositoryConfig {
         return new DatabaseGameRepository(jdbcOperations);
     }
 
+    /**
+     * room repo
+     * @param jdbcOperations jdbcOperations
+     * @return room repo bean
+     */
     @Bean
     public IRoomRepository roomRepository(@Qualifier("jdbcOperations") final JdbcOperations jdbcOperations) {
         return new DatabaseRoomRepository(jdbcOperations);

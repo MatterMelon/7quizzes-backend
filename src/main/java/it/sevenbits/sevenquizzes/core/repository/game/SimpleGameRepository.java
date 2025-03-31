@@ -39,7 +39,7 @@ public class SimpleGameRepository implements IGameRepository {
     }
 
     @Override
-    public Game getGameByRoomId(String id) {
+    public Game getGameByRoomId(final String id) {
         return null;
     }
 

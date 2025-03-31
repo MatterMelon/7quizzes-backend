@@ -2,7 +2,6 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
-import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
@@ -13,7 +12,11 @@ import it.sevenbits.sevenquizzes.web.model.PlayerId;
 import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.SQLException;
 import java.util.ArrayList;
@@ -30,12 +33,19 @@ public class GameController {
     /**
      * Default constructor
      * @param gameService game service bean
+     * @param questionService questionService
      */
     public GameController(final IGameService gameService, final IQuestionService questionService) {
         this.gameService = gameService;
         this.questionService = questionService;
     }
 
+    /**
+     * Gets info about the game
+     * @param roomId game's room id
+     * @return game info dto
+     * @throws SQLException exception
+     */
     @GetMapping(path = "rooms/{roomId}/game")
     public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
         Game game = gameService.getGameByRoomId(roomId);

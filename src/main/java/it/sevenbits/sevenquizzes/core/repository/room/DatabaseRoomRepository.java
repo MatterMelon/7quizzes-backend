@@ -7,6 +7,9 @@ import org.springframework.jdbc.core.JdbcOperations;
 import java.util.List;
 import java.util.UUID;
 
+/**
+ * Database implementation of a room repository
+ */
 public class DatabaseRoomRepository implements IRoomRepository {
     private JdbcOperations jdbcOperations;
 
@@ -15,6 +18,10 @@ public class DatabaseRoomRepository implements IRoomRepository {
     }
 
 
+    /**
+     * Default constructor
+     * @param jdbcOperations jdbcOperations
+     */
     public DatabaseRoomRepository(final JdbcOperations jdbcOperations) {
         this.jdbcOperations = jdbcOperations;
     }

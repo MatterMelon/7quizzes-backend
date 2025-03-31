@@ -42,8 +42,13 @@ public class ServiceConfig {
         return new GameService(gameRepository, questionRepository);
     }
 
+    /**
+     * room service
+     * @param roomRepository room repo
+     * @return room service bean
+     */
     @Bean
-    public IRoomService roomService (final IRoomRepository roomRepository) {
+    public IRoomService roomService(final IRoomRepository roomRepository) {
         return new RoomService(roomRepository);
     }
 }

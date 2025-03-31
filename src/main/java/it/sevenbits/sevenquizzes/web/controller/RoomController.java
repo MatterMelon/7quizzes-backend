@@ -2,27 +2,51 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
-import it.sevenbits.sevenquizzes.web.model.*;
+import it.sevenbits.sevenquizzes.web.model.CreateRoomRequestBody;
+import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
+import it.sevenbits.sevenquizzes.web.model.GetRoomResponse;
+import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
+import it.sevenbits.sevenquizzes.web.model.PlayerId;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
-import org.springframework.web.bind.annotation.*;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 
+/**
+ * Room controller
+ */
 @RestController
 public class RoomController {
     private IRoomService roomService;
 
+    /**
+     * Default constructor
+     * @param roomService roomService
+     */
     public RoomController(final IRoomService roomService) {
         this.roomService = roomService;
     }
 
+    /**
+     * Gets all rooms
+     * @return GetRoomsResponse dto
+     */
     @GetMapping(path = "/rooms")
     public ResponseEntity<List<GetRoomsResponse>> getAllRooms() {
         List<GetRoomsResponse> rooms = roomService.getAllRooms();
         return ResponseEntity.ok(rooms);
     }
 
+    /**
+     * Gets a room by its id
+     * @param id room id
+     * @return GetRoomResponse DTO
+     */
     @GetMapping(path = "/rooms/{id}")
     public ResponseEntity<GetRoomResponse> getRoomById(@PathVariable final String id) {
         Room room = roomService.getRoomById(id);
@@ -30,9 +54,14 @@ public class RoomController {
         return ResponseEntity.ok(response);
     }
 
+    /**
+     * Creates a room
+     * @param requestBody CreateRoomRequestBody dto
+     * @return CreateRoomResponse dto
+     */
     @PostMapping(value = "/rooms")
     public ResponseEntity<CreateRoomResponse> createRoom(
-            @RequestBody CreateRoomRequestBody requestBody
+            @RequestBody final CreateRoomRequestBody requestBody
     ) {
         try {
             CreateRoomResponse response = roomService.createRoom(
@@ -45,6 +74,11 @@ public class RoomController {
         }
     }
 
+    /**
+     * Delete a player form a room
+     * @param playerId player id to delete
+     * @return void
+     */
     @PostMapping(value = "/rooms/leave")
     public ResponseEntity<Void> leaveRoom(@RequestBody final PlayerId playerId) {
         roomService.leaveRoom(playerId.getPlayerId());

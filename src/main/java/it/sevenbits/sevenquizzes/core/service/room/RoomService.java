@@ -7,9 +7,16 @@ import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 
 import java.util.List;
 
+/**
+ * Room service implementation
+ */
 public class RoomService implements IRoomService {
     private IRoomRepository roomRepository;
 
+    /**
+     * Default constructor
+     * @param roomRepository room repo
+     */
     public RoomService(final IRoomRepository roomRepository) {
         this.roomRepository = roomRepository;
     }

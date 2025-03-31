@@ -97,7 +97,7 @@ public class DatabaseGameRepository implements IGameRepository {
     @Override
     public Game createGame(final String roomId, final String playerId) {
         String checkRoomSql = "SELECT 1 FROM room WHERE id = ?";
-        boolean roomExists = jdbcOperations.queryForList(checkRoomSql, roomId).size() > 0;
+        boolean roomExists = !jdbcOperations.queryForList(checkRoomSql, roomId).isEmpty();
 
         if (!roomExists) {
             throw new RoomNotFoundException("Room with given id doesn't exist");

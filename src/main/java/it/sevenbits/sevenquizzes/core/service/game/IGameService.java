@@ -18,5 +18,10 @@ public interface IGameService {
      */
     String start(String roomId, String playerId, int questionCount) throws SQLException;
 
+    /**
+     * Gets a game by its room id
+     * @param roomId room id
+     * @return game
+     */
     Game getGameByRoomId(String roomId);
 }

@@ -22,6 +22,11 @@ public interface IGameRepository {
      */
     Game getGameById(String id);
 
+    /**
+     * Returns a game by its room id
+     * @param id room id
+     * @return game
+     */
     Game getGameByRoomId(String id);
 
     /**
@@ -31,11 +36,31 @@ public interface IGameRepository {
      */
     void changeGameScore(String gameId, int score);
 
+    /**
+     * Changes a game status
+     * @param gameId game id
+     * @param status new game status
+     */
     void changeGameStatus(String gameId, String status);
 
+    /**
+     * Delete the game
+     * @param gameId game id
+     */
     void deleteGame(String gameId);
 
+    /**
+     * Create a game
+     * @param roomId room id for a game
+     * @param playerId player host id
+     * @return game
+     */
     Game createGame(String roomId, String playerId);
 
+    /**
+     * Fills a game with question
+     * @param gameId game id
+     * @param questions questions
+     */
     void fillGameWithQuestions(String gameId, List<Question> questions);
 }

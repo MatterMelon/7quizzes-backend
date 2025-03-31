@@ -19,7 +19,7 @@ public class SimpleQuestionRepository implements IQuestionRepository {
     }
 
     @Override
-    public List<Question> pickRandomQuestions(int amount) {
+    public List<Question> pickRandomQuestions(final int amount) {
         return List.of();
     }
 
@@ -29,7 +29,7 @@ public class SimpleQuestionRepository implements IQuestionRepository {
     }
 
     @Override
-    public Question getQuestionByNumber(int number) {
+    public Question getQuestionByNumber(final int number) {
         return null;
     }
 

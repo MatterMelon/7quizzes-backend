@@ -5,10 +5,7 @@ import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
-import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
-import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
-import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.sql.SQLException;
 import java.util.List;
