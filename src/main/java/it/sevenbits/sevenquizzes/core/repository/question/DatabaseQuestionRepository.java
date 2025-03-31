@@ -56,7 +56,7 @@ public class DatabaseQuestionRepository implements IQuestionRepository {
         Collections.shuffle(allQuestionIndices);
 
         for (int i = 0; i < actualAmount; i++) {
-            Question question = getQuestionByNumber(allQuestionIndices.get(i));
+            Question question = getQuestionByNumber(allQuestionIndices.get(i) + 1);
             questions.add(question);
         }
 
