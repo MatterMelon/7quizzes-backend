@@ -6,7 +6,7 @@ public class GameInfoResponse {
     private String status;
     private String questionId;
     private int questionNumber;
-    private int questionCount;
+    private int questionsCount;
     private ArrayList<PlayerScoreInfo> playersScore;
 
     public GameInfoResponse(
@@ -19,7 +19,7 @@ public class GameInfoResponse {
         this.status = status;
         this.questionId = questionId;
         this.questionNumber = questionNumber;
-        this.questionCount = questionCount;
+        this.questionsCount = questionCount;
         this.playersScore = playersScore;
     }
 
@@ -31,8 +31,8 @@ public class GameInfoResponse {
         return questionId;
     }
 
-    public int getQuestionCount() {
-        return questionCount;
+    public int getQuestionsCount() {
+        return questionsCount;
     }
 
     public int getQuestionNumber() {
