@@ -115,7 +115,7 @@ public class DatabaseQuestionRepository implements IQuestionRepository {
         String sql = "SELECT q.* FROM question q " +
                 "JOIN game_question gq ON q.id = gq.question_id " +
                 "WHERE gq.game_id = ? " +
-                "ORDER BY gq.question_number" +
+                "ORDER BY gq.question_number " +
                 "LIMIT 1;";
         return jdbcOperations.queryForObject(
                 sql,

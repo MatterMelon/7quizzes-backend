@@ -61,4 +61,9 @@ public class QuestionService implements IQuestionService {
     public String getNextGameQuestionId(final String gameId, final String currentQuestionId) throws SQLException {
         return questionRepository.getNextGameQuestionId(gameId, currentQuestionId);
     }
+
+    @Override
+    public Question getFirstGameQuestion(final String gameId) throws SQLException {
+        return questionRepository.getFirstGameQuestion(gameId);
+    }
 }

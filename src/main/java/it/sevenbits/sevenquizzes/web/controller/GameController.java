@@ -1,7 +1,10 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
+import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
@@ -12,6 +15,7 @@ import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
+import java.sql.SQLException;
 import java.util.ArrayList;
 
 /**
@@ -20,26 +24,29 @@ import java.util.ArrayList;
 @RestController
 public class GameController {
     private final IGameService gameService;
+    private final IQuestionService questionService;
     private final int questionCount = 4;
 
     /**
      * Default constructor
      * @param gameService game service bean
      */
-    public GameController(final IGameService gameService) {
+    public GameController(final IGameService gameService, final IQuestionService questionService) {
         this.gameService = gameService;
+        this.questionService = questionService;
     }
 
     @GetMapping(path = "rooms/{roomId}/game")
-    public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) {
+    public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
         Game game = gameService.getGameByRoomId(roomId);
+        Question question = questionService.getFirstGameQuestion(game.getId());
         PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
         ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
         playerScoreInfoArrayList.add(playerScore);
 
         GameInfoResponse response = new GameInfoResponse(
                 game.getStatus(),
-                "",
+                question.getQuestionId(),
                 0,
                 questionCount,
                 playerScoreInfoArrayList
