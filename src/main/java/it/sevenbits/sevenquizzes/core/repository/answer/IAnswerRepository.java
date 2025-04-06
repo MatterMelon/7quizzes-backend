@@ -2,6 +2,7 @@ package it.sevenbits.sevenquizzes.core.repository.answer;
 
 import it.sevenbits.sevenquizzes.core.model.Answer;
 
+import java.sql.SQLException;
 import java.util.List;
 
 /**
@@ -12,7 +13,7 @@ public interface IAnswerRepository {
      * Returns a list of answer for a certain question
      * @param questionId question od
      * @return answer list
-     * @throws Exception sql exception
+     * @throws SQLException sql exception
      */
-    List<Answer> getAnswerListByQuestionId(String questionId) throws Exception;
+    List<Answer> getAnswerListByQuestionId(String questionId) throws SQLException;
 }
