@@ -48,20 +48,7 @@ public class GameController {
      */
     @GetMapping(path = "rooms/{roomId}/game")
     public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
-        Game game = gameService.getGameByRoomId(roomId);
-        Question question = questionService.getFirstGameQuestion(game.getId());
-        PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
-        ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
-        playerScoreInfoArrayList.add(playerScore);
-
-        GameInfoResponse response = new GameInfoResponse(
-                game.getStatus(),
-                question.getQuestionId(),
-                0,
-                questionCount,
-                playerScoreInfoArrayList
-        );
-
+        GameInfoResponse response = gameService.getGameInfo(roomId);
         return ResponseEntity.ok(response);
     }
 
