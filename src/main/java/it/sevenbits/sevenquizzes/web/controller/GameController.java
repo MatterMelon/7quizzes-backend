@@ -1,7 +1,5 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
-import it.sevenbits.sevenquizzes.core.model.Game;
-import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
@@ -9,7 +7,6 @@ import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
 import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
 import it.sevenbits.sevenquizzes.web.model.PlayerId;
-import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -19,7 +16,6 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 
 /**
  * Handles game related requests

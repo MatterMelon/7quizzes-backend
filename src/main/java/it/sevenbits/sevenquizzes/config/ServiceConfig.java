@@ -32,6 +32,7 @@ public class ServiceConfig {
      * game service bean
      * @param questionRepository question repo bean
      * @param gameRepository game repo bean
+     * @param questionService question service bean
      * @return game service bean
      */
     @Bean

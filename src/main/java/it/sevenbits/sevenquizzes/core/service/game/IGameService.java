@@ -29,6 +29,7 @@ public interface IGameService {
     /**
      * Gets info about a game in a specific room
      * @param roomId game's room
+     * @throws SQLException exception
      * @return GameInfoResponse
      */
     GameInfoResponse getGameInfo(String roomId) throws SQLException;

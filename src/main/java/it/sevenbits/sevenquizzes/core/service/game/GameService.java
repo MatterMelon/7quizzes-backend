@@ -26,6 +26,7 @@ public class GameService implements IGameService {
      * Default constructor
      * @param gameRepository game repository bean
      * @param questionRepository question repository bean
+     * @param questionService question service bean
      */
     public GameService(
             final IGameRepository gameRepository,
