@@ -22,7 +22,7 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public List<GetRoomsResponse> getAllRooms() {
+    public List<Room> getAllRooms() {
         return roomRepository.getAllRooms();
     }
 

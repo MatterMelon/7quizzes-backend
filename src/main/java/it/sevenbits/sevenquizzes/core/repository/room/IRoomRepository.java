@@ -13,7 +13,7 @@ public interface IRoomRepository {
      * Gets all rooms from db
      * @return rooms list
      */
-    List<GetRoomsResponse> getAllRooms();
+    List<Room> getAllRooms();
 
     /**
      * Gets room by its id

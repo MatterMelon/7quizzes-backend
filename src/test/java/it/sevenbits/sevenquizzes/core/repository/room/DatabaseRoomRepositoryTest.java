@@ -47,14 +47,14 @@ public class DatabaseRoomRepositoryTest {
 
     @Test
     public void getAllRooms_equals() {
-        List<GetRoomsResponse> mockResponse = new ArrayList<>();
+        List<Room> mockResponse = new ArrayList<>();
 
         when(mockJdbcOperations.query(
                 eq("SELECT * FROM room"),
                 any(RowMapper.class)
         )).thenReturn(mockResponse);
 
-        List<GetRoomsResponse> actualResponse = roomRepository.getAllRooms();
+        List<Room> actualResponse = roomRepository.getAllRooms();
 
         assertEquals(mockResponse, actualResponse);
     }

@@ -16,6 +16,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
+import java.util.stream.Collectors;
 
 /**
  * Room controller
@@ -38,8 +39,11 @@ public class RoomController {
      */
     @GetMapping(path = "/rooms")
     public ResponseEntity<List<GetRoomsResponse>> getAllRooms() {
-        List<GetRoomsResponse> rooms = roomService.getAllRooms();
-        return ResponseEntity.ok(rooms);
+        List<Room> rooms = roomService.getAllRooms();
+        List<GetRoomsResponse> response = rooms.stream().map(
+                room -> new GetRoomsResponse(room.getId(), room.getName())
+        ).toList();
+        return ResponseEntity.ok(response);
     }
 
     /**

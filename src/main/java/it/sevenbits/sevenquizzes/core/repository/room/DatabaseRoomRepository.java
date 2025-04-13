@@ -27,13 +27,14 @@ public class DatabaseRoomRepository implements IRoomRepository {
     }
 
     @Override
-    public List<GetRoomsResponse> getAllRooms() {
+    public List<Room> getAllRooms() {
         return jdbcOperations.query(
                 "SELECT * FROM room",
                 (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String name = resultSet.getString("name");
-                    return new GetRoomsResponse(id, name);
+                    String playerId = resultSet.getString("player_id");
+                    return new Room(id, name, playerId);
                 });
     }
 

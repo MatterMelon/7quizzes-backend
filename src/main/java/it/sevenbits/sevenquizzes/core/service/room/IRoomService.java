@@ -1,8 +1,6 @@
 package it.sevenbits.sevenquizzes.core.service.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
-import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
-import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 
 import java.util.List;
 
@@ -14,7 +12,7 @@ public interface IRoomService {
      * Gets all rooms
      * @return room list
      */
-    List<GetRoomsResponse> getAllRooms();
+    List<Room> getAllRooms();
 
     /**
      * Gets room by its id
