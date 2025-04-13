@@ -29,7 +29,7 @@ public interface IRoomService {
      * @param playerId player host id
      * @return room
      */
-    CreateRoomResponse createRoom(String name, String playerId);
+    Room createRoom(String name, String playerId);
 
     /**
      * Delete player host from the game

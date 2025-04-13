@@ -32,9 +32,8 @@ public class RoomService implements IRoomService {
     }
 
     @Override
-    public CreateRoomResponse createRoom(final String name, final String playerId) {
-        Room room = roomRepository.createRoom(name, playerId);
-        return new CreateRoomResponse(room.getId(), room.getName(), playerId);
+    public Room createRoom(final String name, final String playerId) {
+        return roomRepository.createRoom(name, playerId);
     }
 
     @Override
