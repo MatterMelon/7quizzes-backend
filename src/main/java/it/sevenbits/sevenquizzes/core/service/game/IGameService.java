@@ -1,7 +1,7 @@
 package it.sevenbits.sevenquizzes.core.service.game;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
-import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
 
 import java.sql.SQLException;
 
@@ -32,5 +32,5 @@ public interface IGameService {
      * @throws SQLException exception
      * @return GameInfoResponse
      */
-    GameInfoResponse getGameInfo(String roomId) throws SQLException;
+    GameInfo getGameInfo(String roomId) throws SQLException;
 }

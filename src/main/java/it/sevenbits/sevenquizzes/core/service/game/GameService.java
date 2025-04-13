@@ -1,6 +1,7 @@
 package it.sevenbits.sevenquizzes.core.service.game;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
 import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
@@ -56,20 +57,9 @@ public class GameService implements IGameService {
     }
 
     @Override
-    public GameInfoResponse getGameInfo(final String roomId) throws SQLException {
+    public GameInfo getGameInfo(final String roomId) throws SQLException {
         Game game = getGameByRoomId(roomId);
         Question question = questionService.getFirstGameQuestion(game.getId());
-
-        PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
-        ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
-        playerScoreInfoArrayList.add(playerScore);
-
-        return new GameInfoResponse(
-                game.getStatus(),
-                question.getQuestionId(),
-                0,
-                4,
-                playerScoreInfoArrayList
-        );
+        return new GameInfo(game, question);
     }
 }

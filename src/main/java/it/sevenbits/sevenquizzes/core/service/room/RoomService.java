@@ -2,8 +2,6 @@ package it.sevenbits.sevenquizzes.core.service.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
-import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
-import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 
 import java.util.List;
 

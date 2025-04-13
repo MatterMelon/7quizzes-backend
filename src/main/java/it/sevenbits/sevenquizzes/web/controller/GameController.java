@@ -1,5 +1,8 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
+import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
+import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
@@ -7,6 +10,7 @@ import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
 import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
 import it.sevenbits.sevenquizzes.web.model.PlayerId;
+import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -16,6 +20,7 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.SQLException;
+import java.util.ArrayList;
 
 /**
  * Handles game related requests
@@ -44,7 +49,22 @@ public class GameController {
      */
     @GetMapping(path = "rooms/{roomId}/game")
     public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
-        GameInfoResponse response = gameService.getGameInfo(roomId);
+        GameInfo gameInfo = gameService.getGameInfo(roomId);
+        Game game = gameInfo.getGame();
+        Question question = gameInfo.getQuestion();
+
+        PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
+        ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
+        playerScoreInfoArrayList.add(playerScore);
+
+        GameInfoResponse response = new GameInfoResponse(
+                game.getStatus(),
+                question.getQuestionId(),
+                0,
+                4,
+                playerScoreInfoArrayList
+        );
+
         return ResponseEntity.ok(response);
     }
 
