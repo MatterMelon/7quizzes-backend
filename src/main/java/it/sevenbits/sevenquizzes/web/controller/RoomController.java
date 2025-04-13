@@ -64,10 +64,11 @@ public class RoomController {
             @RequestBody final CreateRoomRequestBody requestBody
     ) {
         try {
-            CreateRoomResponse response = roomService.createRoom(
+            Room room = roomService.createRoom(
                     requestBody.getRoomName(),
                     requestBody.getPlayerId()
             );
+            CreateRoomResponse response = new CreateRoomResponse(room.getId(), room.getName(), room.getPlayerId());
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
