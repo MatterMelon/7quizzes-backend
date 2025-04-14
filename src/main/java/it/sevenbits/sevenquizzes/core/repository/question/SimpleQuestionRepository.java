@@ -53,4 +53,9 @@ public class SimpleQuestionRepository implements IQuestionRepository {
 
         return questions.get(keys.get(index + 1)).getQuestionId();
     }
+
+    @Override
+    public List<Question> getQuestionsByGameId(final String gameId) throws Exception {
+        return List.of();
+    }
 }

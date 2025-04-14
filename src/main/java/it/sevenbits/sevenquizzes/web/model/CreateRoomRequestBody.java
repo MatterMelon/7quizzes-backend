@@ -2,12 +2,15 @@ package it.sevenbits.sevenquizzes.web.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.annotation.Nonnull;
 
 /**
  * Model for a create room requests
  */
 public class CreateRoomRequestBody {
+    @Nonnull
     private final String playerId;
+    @Nonnull
     private final String roomName;
 
     /**

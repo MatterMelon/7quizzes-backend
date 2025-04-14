@@ -2,6 +2,8 @@ package it.sevenbits.sevenquizzes.core.service.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
+import it.sevenbits.sevenquizzes.exception.UserNotInTheRoomExceprion;
+import it.sevenbits.sevenquizzes.exception.UserExistsInAnotherRoomException;
 
 import java.util.List;
 
@@ -31,11 +33,18 @@ public class RoomService implements IRoomService {
 
     @Override
     public Room createRoom(final String name, final String playerId) {
+        if (roomRepository.getRoomByHostId(playerId) != null) {
+            throw new UserExistsInAnotherRoomException("Player with provided id in another room, need to leave first");
+        }
         return roomRepository.createRoom(name, playerId);
     }
 
     @Override
     public void leaveRoom(final String playerId) {
+        boolean playerNotInTheRoom = roomRepository.getRoomByHostId(playerId) == null;
+        if (playerNotInTheRoom) {
+            throw new UserNotInTheRoomExceprion("Not exists");
+        }
         roomRepository.leaveRoom(playerId);
     }
 }

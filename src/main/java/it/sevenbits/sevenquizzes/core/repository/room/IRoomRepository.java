@@ -1,7 +1,6 @@
 package it.sevenbits.sevenquizzes.core.repository.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
-import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 
 import java.util.List;
 
@@ -35,4 +34,11 @@ public interface IRoomRepository {
      * @param playerId player id
      */
     void leaveRoom(String playerId);
+
+    /**
+     * Gers room by id of the host player
+     * @param playerId host id
+     * @return room
+     */
+    Room getRoomByHostId(String playerId);
 }

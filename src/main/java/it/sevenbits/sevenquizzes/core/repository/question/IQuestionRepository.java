@@ -53,4 +53,12 @@ public interface IQuestionRepository {
      * @throws SQLException e
      */
     String getNextGameQuestionId(String gameId, String currentQuestionId) throws SQLException;
+
+    /**
+     * Returns list of questions for the game
+     * @param gameId game id
+     * @throws Exception exception
+     * @return question list
+     */
+    List<Question> getQuestionsByGameId(String gameId) throws Exception;
 }

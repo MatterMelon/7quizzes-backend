@@ -12,6 +12,7 @@ public class AnswerInfo {
      * Default constructor
      * @param game game
      * @param question answered question
+     * @param nextQuestionId id of the next question
      */
     public AnswerInfo(final Game game, final Question question, final String nextQuestionId) {
         this.game = game;

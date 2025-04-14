@@ -2,11 +2,13 @@ package it.sevenbits.sevenquizzes.web.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import jakarta.annotation.Nonnull;
 
 /**
  * A model for a player id
  */
 public class PlayerId {
+    @Nonnull
     private final String playerId;
 
     /**

@@ -153,4 +153,22 @@ public class DatabaseQuestionRepository implements IQuestionRepository {
 
         return results.isEmpty() ? null : results.get(0);
     }
+
+    @Override
+    public List<Question> getQuestionsByGameId(final String gameId) throws Exception {
+        String queryQuestionIdsSQL = "SELECT question_id FROM game_question WHERE game_id = ?";
+        List<String> questionIds = jdbcOperations.query(queryQuestionIdsSQL,
+            (resultSet, i) -> {
+                return resultSet.getString("question_id");
+             }, gameId
+        );
+
+        List<Question> questions = new ArrayList<>();
+        for (String questionId : questionIds) {
+            Question question = getQuestionById(questionId);
+            questions.add(question);
+        }
+
+        return questions;
+    }
 }

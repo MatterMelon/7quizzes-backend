@@ -8,11 +8,9 @@ import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
-import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
-import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -59,6 +57,9 @@ public class GameService implements IGameService {
     @Override
     public GameInfo getGameInfo(final String roomId) throws SQLException {
         Game game = getGameByRoomId(roomId);
+        if (game == null) {
+            throw new EmptyResultDataAccessException(1);
+        }
         Question question = questionService.getFirstGameQuestion(game.getId());
         return new GameInfo(game, question);
     }

@@ -6,9 +6,10 @@ import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
-import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
+import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
 
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Question service interface
@@ -60,5 +61,21 @@ public class QuestionService implements IQuestionService {
     @Override
     public Question getFirstGameQuestion(final String gameId) throws SQLException {
         return questionRepository.getFirstGameQuestion(gameId);
+    }
+
+    @Override
+    public Question getGameQuestionById(final String roomId, final String questionId) throws Exception {
+        Game game = gameRepository.getGameByRoomId(roomId);
+
+        List<Question> gameQuestions = questionRepository.getQuestionsByGameId(game.getId());
+        List<String> gameQuestionIds = gameQuestions.stream()
+                .map(e -> e.getQuestionId())
+                .toList();
+
+        if (!gameQuestionIds.contains(questionId)) {
+            throw new QuestionNotFoundException("Question with such id do not exists in the game");
+        }
+
+        return questionRepository.getQuestionById(questionId);
     }
 }

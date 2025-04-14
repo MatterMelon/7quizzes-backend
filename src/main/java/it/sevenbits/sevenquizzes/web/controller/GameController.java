@@ -11,6 +11,7 @@ import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
 import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
 import it.sevenbits.sevenquizzes.web.model.PlayerId;
 import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -49,23 +50,28 @@ public class GameController {
      */
     @GetMapping(path = "rooms/{roomId}/game")
     public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
-        GameInfo gameInfo = gameService.getGameInfo(roomId);
-        Game game = gameInfo.getGame();
-        Question question = gameInfo.getQuestion();
+        try {
+            GameInfo gameInfo = gameService.getGameInfo(roomId);
+            Game game = gameInfo.getGame();
+            Question question = gameInfo.getQuestion();
 
-        PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
-        ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
-        playerScoreInfoArrayList.add(playerScore);
+            PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
+            ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
+            playerScoreInfoArrayList.add(playerScore);
 
-        GameInfoResponse response = new GameInfoResponse(
-                game.getStatus(),
-                question.getQuestionId(),
-                0,
-                4,
-                playerScoreInfoArrayList
-        );
+            GameInfoResponse response = new GameInfoResponse(
+                    game.getStatus(),
+                    question.getQuestionId(),
+                    0,
+                    4,
+                    playerScoreInfoArrayList
+            );
 
-        return ResponseEntity.ok(response);
+            return ResponseEntity.ok(response);
+        } catch (EmptyResultDataAccessException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
     }
 
     /**

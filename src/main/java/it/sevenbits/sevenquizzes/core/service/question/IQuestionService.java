@@ -2,7 +2,6 @@ package it.sevenbits.sevenquizzes.core.service.question;
 
 import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Question;
-import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 
 import java.sql.SQLException;
 
@@ -44,4 +43,13 @@ public interface IQuestionService {
      * @throws SQLException exception
      */
     Question getFirstGameQuestion(String gameId) throws SQLException;
+
+    /**
+     * Return question of the game in the particular room by id
+     * @param roomId room id
+     * @param questionId question id
+     * @throws Exception excrption
+     * @return question model
+     */
+    Question getGameQuestionById(String roomId, String questionId) throws Exception;
 }

@@ -1,7 +1,7 @@
 package it.sevenbits.sevenquizzes.core.repository.room;
 
 import it.sevenbits.sevenquizzes.core.model.Room;
-import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
 
 import java.util.List;
@@ -64,5 +64,22 @@ public class DatabaseRoomRepository implements IRoomRepository {
                 "",
                 playerId
         );
+    }
+
+    @Override
+    public Room getRoomByHostId(final String hostPlayerId) {
+        try {
+            return jdbcOperations.queryForObject(
+                    "SELECT * FROM room WHERE player_id = ?", (resultSet, i) -> {
+                        String id = resultSet.getString("id");
+                        String name = resultSet.getString("name");
+                        String playerId = resultSet.getString("player_id");
+                        return new Room(id, name, playerId);
+                    }, hostPlayerId
+            );
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+
     }
 }
