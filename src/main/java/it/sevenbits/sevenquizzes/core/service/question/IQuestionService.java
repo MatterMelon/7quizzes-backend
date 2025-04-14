@@ -1,5 +1,6 @@
 package it.sevenbits.sevenquizzes.core.service.question;
 
+import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 
@@ -25,7 +26,7 @@ public interface IQuestionService {
      * @throws Exception e
      * @return answer response object
      */
-    AnswerResponse answer(String roomId, String questionId, String answerId) throws Exception;
+    AnswerInfo answer(String roomId, String questionId, String answerId) throws Exception;
 
     /**
      * Returns an id of the next question

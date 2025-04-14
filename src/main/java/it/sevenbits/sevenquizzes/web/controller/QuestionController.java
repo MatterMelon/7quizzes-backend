@@ -1,5 +1,7 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
+import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
+import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
@@ -71,7 +73,16 @@ public class QuestionController {
             @RequestBody final AnswerIdBody answerId
     ) {
         try {
-            AnswerResponse response = questionService.answer(roomId, questionId, answerId.getAnswerId());
+            AnswerInfo answerInfo = questionService.answer(roomId, questionId, answerId.getAnswerId());
+            Game game = answerInfo.getGame();
+            Question question = answerInfo.getQuestion();
+
+            AnswerResponse response = new AnswerResponse(
+                    question.getCorrectAnswerId(),
+                    answerInfo.getNextQuestionId(),
+                    game.getTotalScore(),
+                    question.getScore()
+            );
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

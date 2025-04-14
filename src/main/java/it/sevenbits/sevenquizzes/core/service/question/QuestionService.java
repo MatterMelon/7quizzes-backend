@@ -1,5 +1,6 @@
 package it.sevenbits.sevenquizzes.core.service.question;
 
+import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
@@ -32,29 +33,23 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public AnswerResponse answer(final String roomId, final String questionId, final String answerId) throws Exception {
+    public AnswerInfo answer(final String roomId, final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
         Game game = gameRepository.getGameByRoomId(roomId);
-        int totalScore = game.getTotalScore();
         String nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
 
         if (correctAnswerId.equals(answerId)) {
             int newScore = game.getTotalScore() + question.getScore();
             gameRepository.changeGameScore(game.getId(), newScore);
-            totalScore = newScore;
+            game.addScore(question.getScore());
         }
 
         if (nextQuestionId == null) {
             gameRepository.changeGameStatus(game.getId(), GameStatus.FINISHED);
         }
 
-        return new AnswerResponse(
-                question.getCorrectAnswerId(),
-                nextQuestionId,
-                totalScore,
-                question.getScore()
-        );
+        return new AnswerInfo(game, question, nextQuestionId);
     }
 
     @Override
