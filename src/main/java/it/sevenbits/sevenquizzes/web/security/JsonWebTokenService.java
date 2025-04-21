@@ -1,0 +1,51 @@
+package it.sevenbits.sevenquizzes.web.security;
+
+import io.jsonwebtoken.Claims;
+import io.jsonwebtoken.Jws;
+import io.jsonwebtoken.Jwts;
+import io.jsonwebtoken.SignatureAlgorithm;
+import it.sevenbits.sevenquizzes.core.model.User;
+import org.springframework.stereotype.Service;
+
+import java.time.Instant;
+import java.util.Collections;
+import java.util.Date;
+import java.util.List;
+
+@Service("jsonWebTokenService")
+public class JsonWebTokenService implements IJwtTokenService {
+    private final JwtSettings settings;
+    private final String ROLES = "roles";
+
+    public JsonWebTokenService(final JwtSettings settings) {
+        this.settings = settings;
+    }
+
+    @Override
+    public IUserCredentials parseToken(String token) {
+        Jws<Claims> claims = Jwts.parser()
+                .setSigningKey(settings.getTokenSigningKey()).parseClaimsJws(token);
+
+        String subject = claims.getBody().getSubject();
+        List<String> roles = claims.getBody().get(ROLES, List.class);
+
+        return new UserCredentials(subject, Collections.unmodifiableList(roles));
+    }
+
+    @Override
+    public String createToken(User user) {
+        Instant now = Instant.now();
+
+        Claims claims = Jwts.claims()
+                .setIssuer(settings.getTokenIssuer())
+                .setIssuedAt(Date.from(now))
+                .setSubject(user.getUsername())
+                .setExpiration(Date.from(now.plus(settings.getTokenExpiredIn())));
+        claims.put(ROLES, user.getRoles());
+
+        return Jwts.builder()
+                .setClaims(claims)
+                .signWith(SignatureAlgorithm.HS512, settings.getTokenSigningKey())
+                .compact();
+    }
+}
