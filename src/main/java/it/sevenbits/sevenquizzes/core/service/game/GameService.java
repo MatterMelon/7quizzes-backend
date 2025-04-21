@@ -1,25 +1,66 @@
 package it.sevenbits.sevenquizzes.core.service.game;
 
+import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
+import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
+import org.springframework.dao.EmptyResultDataAccessException;
+
+import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Game service
  */
 public class GameService implements IGameService {
+    private final IGameRepository gameRepository;
     private final IQuestionRepository questionRepository;
+    private  final IQuestionService questionService;
 
     /**
      * Default constructor
+     * @param gameRepository game repository bean
      * @param questionRepository question repository bean
+     * @param questionService question service bean
      */
-    public GameService(final IQuestionRepository questionRepository) {
+    public GameService(
+            final IGameRepository gameRepository,
+            final IQuestionRepository questionRepository,
+            final IQuestionService questionService
+    ) {
+        this.gameRepository = gameRepository;
         this.questionRepository = questionRepository;
+        this.questionService = questionService;
     }
 
     @Override
-    public String start() {
-        Question firstQuestion = questionRepository.getFirstQuestion();
-        return firstQuestion.getQuestionId();
+    public String start(final String roomId, final String playerId, final int questionCount) throws SQLException {
+        if (gameRepository.getGameByRoomId(roomId) != null) {
+            throw new GameIsAlreadyRunningException("Game in this room is already running");
+        }
+        Game game = gameRepository.createGame(roomId, playerId);
+        List<Question> questions = questionRepository.pickRandomQuestions(questionCount);
+        gameRepository.fillGameWithQuestions(game.getId(), questions);
+        gameRepository.changeGameStatus(game.getId(), GameStatus.IN_PROGRESS);
+        return questions.get(0).getQuestionId();
+    }
+
+    @Override
+    public Game getGameByRoomId(final String roomId) {
+        return gameRepository.getGameByRoomId(roomId);
+    }
+
+    @Override
+    public GameInfo getGameInfo(final String roomId) throws SQLException {
+        Game game = getGameByRoomId(roomId);
+        if (game == null) {
+            throw new EmptyResultDataAccessException(1);
+        }
+        Question question = questionService.getFirstGameQuestion(game.getId());
+        return new GameInfo(game, question);
     }
 }
