@@ -1,0 +1,49 @@
+package it.sevenbits.sevenquizzes.web.controller;
+
+import it.sevenbits.sevenquizzes.core.model.User;
+import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
+import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
+import org.springframework.web.bind.annotation.RestController;
+
+import java.util.List;
+import java.util.Optional;
+
+/**
+ * User repository
+ */
+@RestController
+public class UserController {
+    private final IDatabaseUserRepository userRepositroy;
+
+    /**
+     * Default constructor
+     * @param userRepository user repository bean
+     */
+    public UserController(final IDatabaseUserRepository userRepository) {
+        this.userRepositroy = userRepository;
+    }
+
+    /**
+     * Get all users request
+     * @return users list
+     */
+    @GetMapping(value = "/users")
+    public ResponseEntity<List<User>> getAllUsers() {
+        return ResponseEntity.ok(userRepositroy.findAll());
+    }
+
+    /**
+     * Get user by username request
+     * @param username username
+     * @return user
+     */
+    @GetMapping(value = "/{username}")
+    public ResponseEntity<User> getUserInfo(@PathVariable final String username) {
+        return Optional
+                .ofNullable(userRepositroy.findUserByUsername(username))
+                .map(user -> ResponseEntity.ok().body(user))
+                .orElseGet(() -> ResponseEntity.notFound().build());
+    }
+}
