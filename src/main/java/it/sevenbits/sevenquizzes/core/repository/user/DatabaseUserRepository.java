@@ -12,7 +12,7 @@ import java.util.Map;
 /**
  * Database user repository
  */
-public class DatabaseUserRepository implements IDatabaseUserRepositroy {
+public class DatabaseUserRepository implements IDatabaseUserRepository {
     private final JdbcOperations jdbcOperations;
     /**
      * Default constructor

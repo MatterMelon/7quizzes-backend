@@ -4,7 +4,7 @@ import it.sevenbits.sevenquizzes.core.model.User;
 
 import java.util.List;
 
-public interface IDatabaseUserRepositroy {
+public interface IDatabaseUserRepository {
     User findUserByUsername(String username);
     List<User> findAll();
 }
