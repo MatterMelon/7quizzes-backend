@@ -23,12 +23,24 @@ public class User {
      * @param roles user roles
      * @param password password
      */
-    @JsonCreator
     public User(final String username, final List<String> roles, final String password) {
         this.username = username;
         this.roles = roles;
         this.password = password;
     }
+
+    /**
+     * Constructor for JSON
+     * @param username username
+     * @param roles user roles
+     */
+    @JsonCreator
+    public User(final String username, final List<String> roles) {
+        this.username = username;
+        this.password = null;
+        this.roles = roles;
+    }
+
 
     public String getUsername() {
         return username;
