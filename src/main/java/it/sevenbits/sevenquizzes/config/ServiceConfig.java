@@ -3,8 +3,12 @@ package it.sevenbits.sevenquizzes.config;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
+import it.sevenbits.sevenquizzes.core.repository.security.IPasswordEncoder;
+import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
 import it.sevenbits.sevenquizzes.core.service.game.GameService;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
+import it.sevenbits.sevenquizzes.core.service.login.ILoginService;
+import it.sevenbits.sevenquizzes.core.service.login.LoginService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.core.service.question.QuestionService;
 import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
@@ -52,5 +56,13 @@ public class ServiceConfig {
     @Bean
     public IRoomService roomService(final IRoomRepository roomRepository) {
         return new RoomService(roomRepository);
+    }
+
+    @Bean
+    public ILoginService loginService (
+            final IDatabaseUserRepository userRepository,
+            final IPasswordEncoder passwordEncoder
+    ) {
+        return new LoginService(userRepository, passwordEncoder);
     }
 }

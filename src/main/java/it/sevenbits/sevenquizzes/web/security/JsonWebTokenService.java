@@ -22,7 +22,7 @@ public class JsonWebTokenService implements IJwtTokenService {
     }
 
     @Override
-    public IUserCredentials parseToken(String token) {
+    public IUserCredentials parseToken(final String token) {
         Jws<Claims> claims = Jwts.parser()
                 .setSigningKey(settings.getTokenSigningKey()).parseClaimsJws(token);
 
@@ -33,7 +33,7 @@ public class JsonWebTokenService implements IJwtTokenService {
     }
 
     @Override
-    public String createToken(User user) {
+    public String createToken(final User user) {
         Instant now = Instant.now();
 
         Claims claims = Jwts.claims()

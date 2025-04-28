@@ -1,0 +1,39 @@
+package it.sevenbits.sevenquizzes.web.controller;
+
+import it.sevenbits.sevenquizzes.core.model.User;
+import it.sevenbits.sevenquizzes.core.service.login.ILoginService;
+import it.sevenbits.sevenquizzes.web.model.Login;
+import it.sevenbits.sevenquizzes.web.model.Token;
+import it.sevenbits.sevenquizzes.web.security.IJwtTokenService;
+import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
+import org.springframework.web.bind.annotation.RestController;
+
+@RestController
+public class LoginController {
+    private final IJwtTokenService jwtTokenService;
+    private final ILoginService loginService;
+
+    /**
+     * Default constructor
+     * @param jwtTokenService jwt service
+     * @param loginService login service
+     */
+    public LoginController(
+            @Qualifier("jwtTokenService")
+            final IJwtTokenService jwtTokenService,
+            final  ILoginService loginService
+    ) {
+        this.jwtTokenService = jwtTokenService;
+        this.loginService = loginService;
+    }
+
+    @PostMapping(value = "/signin")
+    public Token create(@RequestBody final Login login) {
+        User user = loginService.login(login);
+        String token = jwtTokenService.createToken(user);
+        return new Token(token);
+    }
+
+}

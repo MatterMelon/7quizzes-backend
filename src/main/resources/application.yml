@@ -6,3 +6,7 @@ spring:
     username: seven_quizzes
     password: seven_password
     driver-class-name: org.postgresql.Driver
+jwt:
+  issuer: 'dil2232@gmail.com'
+  signingKey: 'talspoc120nxjsapqke1d77'
+  aTokenDuration: 30

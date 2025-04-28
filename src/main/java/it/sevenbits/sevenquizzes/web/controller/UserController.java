@@ -2,6 +2,8 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.User;
 import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
+import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
+import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -46,4 +48,13 @@ public class UserController {
                 .map(user -> ResponseEntity.ok().body(user))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
+
+    @GetMapping(path = "/whoami")
+    @AuthRoleRequired("USER")
+    public ResponseEntity<IUserCredentials> get(
+           final IUserCredentials userCredentials
+    ) {
+        return ResponseEntity.ok(userCredentials);
+    }
+
 }
