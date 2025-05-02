@@ -33,4 +33,10 @@ public interface IGameService {
      * @return GameInfoResponse
      */
     GameInfo getGameInfo(String roomId) throws SQLException;
+
+    /**
+     * Gets game rules
+     * @return rules text
+     */
+    String getRules();
 }

@@ -122,4 +122,12 @@ public class DatabaseGameRepository implements IGameRepository {
             );
         }
     }
+
+    @Override
+    public String getRules() {
+        return jdbcOperations.queryForObject(
+            "SELECT * FROM rules",
+            (resultSet, i) -> resultSet.getString("rules")
+        );
+    }
 }

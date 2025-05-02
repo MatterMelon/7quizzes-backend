@@ -63,4 +63,9 @@ public class GameService implements IGameService {
         Question question = questionService.getFirstGameQuestion(game.getId());
         return new GameInfo(game, question);
     }
+
+    @Override
+    public String getRules() {
+        return gameRepository.getRules();
+    }
 }
