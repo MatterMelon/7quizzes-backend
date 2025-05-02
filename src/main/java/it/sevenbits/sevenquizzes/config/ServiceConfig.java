@@ -2,10 +2,13 @@ package it.sevenbits.sevenquizzes.config;
 
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.core.service.game.GameService;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.core.service.question.QuestionService;
+import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
+import it.sevenbits.sevenquizzes.core.service.room.RoomService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
 
@@ -28,10 +31,26 @@ public class ServiceConfig {
     /**
      * game service bean
      * @param questionRepository question repo bean
+     * @param gameRepository game repo bean
+     * @param questionService question service bean
      * @return game service bean
      */
     @Bean
-    public IGameService gameService(final IQuestionRepository questionRepository) {
-        return new GameService(questionRepository);
+    public IGameService gameService(
+            final IGameRepository gameRepository,
+            final IQuestionRepository questionRepository,
+            final IQuestionService questionService
+    ) {
+        return new GameService(gameRepository, questionRepository, questionService);
+    }
+
+    /**
+     * room service
+     * @param roomRepository room repo
+     * @return room service bean
+     */
+    @Bean
+    public IRoomService roomService(final IRoomRepository roomRepository) {
+        return new RoomService(roomRepository);
     }
 }

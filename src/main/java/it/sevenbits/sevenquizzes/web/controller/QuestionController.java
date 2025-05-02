@@ -1,11 +1,15 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
+import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
-import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
+import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
+import it.sevenbits.sevenquizzes.web.model.AnswerIdBody;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 import it.sevenbits.sevenquizzes.web.model.QuestionDetails;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
@@ -20,16 +24,19 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class QuestionController {
     private final IQuestionService questionService;
-    private final IGameRepository gameRepository;
+    private final IRoomService roomService;
 
     /**
      * Default constructor
      * @param questionService question service bean
-     * @param gameRepository game repository bean
+     * @param roomService room service bean
      */
-    public QuestionController(final IQuestionService questionService, final IGameRepository gameRepository) {
+    public QuestionController(
+            final IQuestionService questionService,
+            final IRoomService roomService
+    ) {
         this.questionService = questionService;
-        this.gameRepository = gameRepository;
+        this.roomService = roomService;
     }
 
     /**
@@ -37,23 +44,30 @@ public class QuestionController {
      * @param roomId room id
      * @param questionId question id
      * @return question
+     * @throws Exception e
      */
     @GetMapping(path = "rooms/{roomId}/game/question/{questionId}")
     public ResponseEntity<QuestionDetails> getQuestionDetailsById(
             @PathVariable final String roomId,
             @PathVariable final String questionId
-    ) {
-        Question question = questionService.getQuestionById(questionId);
-        if (question == null) {
-            return ResponseEntity.notFound().build();
+    ) throws Exception {
+        try {
+            roomService.getRoomById(roomId);
+        } catch (EmptyResultDataAccessException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
-        QuestionDetails response = new QuestionDetails(
-                question.getQuestionId(),
-                question.getQuestionText(),
-                question.getAnswers()
-        );
 
-        return ResponseEntity.ok(response);
+        try {
+            Question question = questionService.getGameQuestionById(roomId, questionId);
+            QuestionDetails response = new QuestionDetails(
+                    question.getQuestionId(),
+                    question.getQuestionText(),
+                    question.getAnswers()
+            );
+            return ResponseEntity.ok(response);
+        } catch (QuestionNotFoundException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
     }
 
     /**
@@ -67,23 +81,19 @@ public class QuestionController {
     public ResponseEntity<AnswerResponse> answer(
             @PathVariable final String roomId,
             @PathVariable final String questionId,
-            @RequestBody final String answerId
+            @RequestBody final AnswerIdBody answerId
     ) {
         try {
-            questionService.answer(questionId, answerId);
-
-            Question question = questionService.getQuestionById(questionId);
-
-            // Берем пока что единственную замоканную игру
-            Game game = gameRepository.getGames().get(0);
+            AnswerInfo answerInfo = questionService.answer(roomId, questionId, answerId.getAnswerId());
+            Game game = answerInfo.getGame();
+            Question question = answerInfo.getQuestion();
 
             AnswerResponse response = new AnswerResponse(
                     question.getCorrectAnswerId(),
-                    questionService.getNextQuestionId(questionId),
+                    answerInfo.getNextQuestionId(),
                     game.getTotalScore(),
                     question.getScore()
             );
-
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

@@ -1,9 +1,15 @@
 package it.sevenbits.sevenquizzes.core.service.question;
 
+import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
+
+import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Question service interface
@@ -23,25 +29,53 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public Question getQuestionById(final String id) {
+    public Question getQuestionById(final String id) throws Exception {
         return questionRepository.getQuestionById(id);
     }
 
     @Override
-    public void answer(final String questionId, final String answerId) {
+    public AnswerInfo answer(final String roomId, final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
+        Game game = gameRepository.getGameByRoomId(roomId);
+        String nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
+
         if (correctAnswerId.equals(answerId)) {
-
-            // Берем пока что единстенную игру
-            Game game = gameRepository.getGames().get(0);
-
+            int newScore = game.getTotalScore() + question.getScore();
+            gameRepository.changeGameScore(game.getId(), newScore);
             game.addScore(question.getScore());
         }
+
+        if (nextQuestionId == null) {
+            gameRepository.changeGameStatus(game.getId(), GameStatus.FINISHED);
+        }
+
+        return new AnswerInfo(game, question, nextQuestionId);
     }
 
     @Override
-    public String getNextQuestionId(final String currentQuestionId) {
-        return questionRepository.getNextQuestionId(currentQuestionId);
+    public String getNextGameQuestionId(final String gameId, final String currentQuestionId) throws SQLException {
+        return questionRepository.getNextGameQuestionId(gameId, currentQuestionId);
+    }
+
+    @Override
+    public Question getFirstGameQuestion(final String gameId) throws SQLException {
+        return questionRepository.getFirstGameQuestion(gameId);
+    }
+
+    @Override
+    public Question getGameQuestionById(final String roomId, final String questionId) throws Exception {
+        Game game = gameRepository.getGameByRoomId(roomId);
+
+        List<Question> gameQuestions = questionRepository.getQuestionsByGameId(game.getId());
+        List<String> gameQuestionIds = gameQuestions.stream()
+                .map(e -> e.getQuestionId())
+                .toList();
+
+        if (!gameQuestionIds.contains(questionId)) {
+            throw new QuestionNotFoundException("Question with such id do not exists in the game");
+        }
+
+        return questionRepository.getQuestionById(questionId);
     }
 }

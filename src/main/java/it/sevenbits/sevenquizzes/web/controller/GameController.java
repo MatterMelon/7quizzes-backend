@@ -1,11 +1,27 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
+import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
+import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
+import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
+import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
+import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
 import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
+import it.sevenbits.sevenquizzes.web.model.PlayerId;
+import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
+import org.springframework.web.bind.annotation.GetMapping;
+import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
+import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
+
+import java.sql.SQLException;
+import java.util.ArrayList;
 
 /**
  * Handles game related requests
@@ -13,26 +29,72 @@ import org.springframework.web.bind.annotation.RestController;
 @RestController
 public class GameController {
     private final IGameService gameService;
+    private final IQuestionService questionService;
+    private final int questionCount = 4;
 
     /**
      * Default constructor
      * @param gameService game service bean
+     * @param questionService questionService
      */
-    public GameController(final IGameService gameService) {
+    public GameController(final IGameService gameService, final IQuestionService questionService) {
         this.gameService = gameService;
+        this.questionService = questionService;
+    }
+
+    /**
+     * Gets info about the game
+     * @param roomId game's room id
+     * @return game info dto
+     * @throws SQLException exception
+     */
+    @GetMapping(path = "rooms/{roomId}/game")
+    public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
+        try {
+            GameInfo gameInfo = gameService.getGameInfo(roomId);
+            Game game = gameInfo.getGame();
+            Question question = gameInfo.getQuestion();
+
+            PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
+            ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
+            playerScoreInfoArrayList.add(playerScore);
+
+            GameInfoResponse response = new GameInfoResponse(
+                    game.getStatus(),
+                    question.getQuestionId(),
+                    0,
+                    4,
+                    playerScoreInfoArrayList
+            );
+
+            return ResponseEntity.ok(response);
+        } catch (EmptyResultDataAccessException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        }
+
     }
 
     /**
      * Starts a game
+     * @param roomId room id
+     * @param playerId player id
      * @return first question id
      */
     @PostMapping(path = "/rooms/{roomId}/game/start")
-    public ResponseEntity<GameStartResponse> start() {
+    public ResponseEntity<GameStartResponse> start(
+            @PathVariable final String roomId,
+            @RequestBody final PlayerId playerId
+            ) {
         try {
-            String questionId = gameService.start();
+            String questionId = gameService.start(roomId, playerId.getPlayerId(), questionCount);
             GameStartResponse response = new GameStartResponse(questionId);
             return ResponseEntity.ok(response);
+        } catch (RoomNotFoundException e) {
+            return ResponseEntity.notFound().build();
+        } catch (GameIsAlreadyRunningException e) {
+            return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
+            e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
     }
