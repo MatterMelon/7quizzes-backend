@@ -420,6 +420,7 @@ public class DatabaseQuestionRepositoryTest {
                 anyString(),
                 any(RowMapper.class),
                 anyString(),
+                anyString(),
                 anyString()
         );
     }
@@ -436,6 +437,7 @@ public class DatabaseQuestionRepositoryTest {
         when(mockJdbcOperations.query(
                 anyString(),
                 any(RowMapper.class),
+                anyString(),
                 anyString(),
                 anyString()
         )).thenReturn(mockQueryResults);
