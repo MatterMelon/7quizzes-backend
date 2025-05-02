@@ -63,4 +63,10 @@ public interface IGameRepository {
      * @param questions questions
      */
     void fillGameWithQuestions(String gameId, List<Question> questions);
+
+    /**
+     * Gets game rules
+     * @return rules text
+     */
+    String getRules();
 }

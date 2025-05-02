@@ -68,4 +68,9 @@ public class SimpleGameRepository implements IGameRepository {
     public void fillGameWithQuestions(final String gameId, final List<Question> questions) {
 
     }
+
+    @Override
+    public String getRules() {
+        return "";
+    }
 }

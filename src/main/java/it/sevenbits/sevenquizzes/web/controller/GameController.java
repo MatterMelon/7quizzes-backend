@@ -7,10 +7,7 @@ import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
-import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
-import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
-import it.sevenbits.sevenquizzes.web.model.PlayerId;
-import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
+import it.sevenbits.sevenquizzes.web.model.*;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -96,6 +93,21 @@ public class GameController {
         } catch (Exception e) {
             e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
+     * Get game rules
+     * @return game rules response
+     */
+    @GetMapping(value = "/rules")
+    public ResponseEntity<RulesResponse> getRules() {
+        try {
+            String rules = gameService.getRules();
+            return ResponseEntity.ok(new RulesResponse(rules));
+        } catch (Exception e) {
+            e.printStackTrace();
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         }
     }
 }
