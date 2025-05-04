@@ -8,11 +8,6 @@ END;
 
 ALTER TABLE users ALTER COLUMN id SET NOT NULL;
 
-ALTER TABLE users DROP CONSTRAINT users_pkey;
-
-ALTER TABLE users ADD CONSTRAINT users_pkey PRIMARY KEY (id);
-
--- 6. Модифицируем таблицу user_roles
 ALTER TABLE user_roles ADD COLUMN user_id VARCHAR(36);
 
 UPDATE user_roles ur
@@ -23,6 +18,10 @@ WHERE ur.username = u.username;
 ALTER TABLE user_roles ALTER COLUMN user_id SET NOT NULL;
 
 ALTER TABLE user_roles DROP CONSTRAINT user_roles_username_fkey;
+
+ALTER TABLE users DROP CONSTRAINT users_pkey;
+
+ALTER TABLE users ADD CONSTRAINT users_pkey PRIMARY KEY (id);
 
 ALTER TABLE user_roles DROP CONSTRAINT user_roles_pkey;
 
