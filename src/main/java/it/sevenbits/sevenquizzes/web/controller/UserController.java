@@ -37,14 +37,14 @@ public class UserController {
     }
 
     /**
-     * Get user by username request
-     * @param username username
+     * Get user by id request
+     * @param id user id
      * @return user
      */
-    @GetMapping(value = "/{username}")
-    public ResponseEntity<User> getUserInfo(@PathVariable final String username) {
+    @GetMapping(value = "/users/{id}")
+    public ResponseEntity<User> getUserInfo(@PathVariable final String id) {
         return Optional
-                .ofNullable(userRepositroy.findUserByUsername(username))
+                .ofNullable(userRepositroy.findUserById(id))
                 .map(user -> ResponseEntity.ok().body(user))
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }

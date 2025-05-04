@@ -20,7 +20,7 @@ public class LoginService implements ILoginService {
 
     @Override
     public User login(final Login login) {
-        User user = userRepository.findUserByUsername(login.getLogin());
+        User user = userRepository.findUserById(login.getLogin());
 
         if (user == null) {
             throw new LoginFailedException("User " +  login.getLogin() + " not found.");

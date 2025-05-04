@@ -23,11 +23,11 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
     }
 
     @Override
-    public User findUserByUsername(final String username) {
+    public User findUserById(final String id) {
         Map<String, Object> rawUser;
         String sqlUser = "SELECT username, password FROM users u WHERE u.enabled = true AND u.username = ?";
         try {
-            rawUser = jdbcOperations.queryForMap(sqlUser, username);
+            rawUser = jdbcOperations.queryForMap(sqlUser, id);
         } catch (IncorrectResultSetColumnCountException e) {
             return  null;
         }
@@ -37,10 +37,10 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
         jdbcOperations.query(sqlRoles, resultSet -> {
             String role = resultSet.getString("role");
             roles.add(role);
-        }, username);
+        }, id);
 
         String password = String.valueOf(rawUser.get("password"));
-        return new User(username, roles, password);
+        return new User(id, roles, password);
     }
 
     @Override
