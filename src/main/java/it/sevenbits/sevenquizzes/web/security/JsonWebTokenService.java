@@ -16,6 +16,7 @@ import java.util.List;
 public class JsonWebTokenService implements IJwtTokenService {
     private final JwtSettings settings;
     private final String ROLES = "roles";
+    private final String ID = "id";
 
     public JsonWebTokenService(final JwtSettings settings) {
         this.settings = settings;
@@ -42,6 +43,7 @@ public class JsonWebTokenService implements IJwtTokenService {
                 .setSubject(user.getUsername())
                 .setExpiration(Date.from(now.plus(settings.getTokenExpiredIn())));
         claims.put(ROLES, user.getRoles());
+        claims.put(ID, user.getUserId());
 
         return Jwts.builder()
                 .setClaims(claims)
