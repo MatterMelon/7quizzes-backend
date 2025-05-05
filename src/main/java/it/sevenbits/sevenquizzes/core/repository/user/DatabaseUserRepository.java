@@ -25,39 +25,69 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
     @Override
     public User findUserById(final String id) {
         Map<String, Object> rawUser;
-        String sqlUser = "SELECT username, password FROM users u WHERE u.enabled = true AND u.username = ?";
+        String sqlUser = "SELECT username, password FROM users u WHERE u.enabled = true AND u.id = ?";
         try {
             rawUser = jdbcOperations.queryForMap(sqlUser, id);
         } catch (IncorrectResultSetColumnCountException e) {
             return  null;
         }
 
-        String sqlRoles = "SELECT username, role FROM user_roles WHERE username = ?";
+        String sqlRoles = "SELECT user_id, role FROM user_roles WHERE user_id = ?";
         List<String> roles = new ArrayList<>();
         jdbcOperations.query(sqlRoles, resultSet -> {
             String role = resultSet.getString("role");
             roles.add(role);
         }, id);
 
+        String username = String.valueOf(rawUser.get("username"));
+        String email = String.valueOf(rawUser.get("email"));
         String password = String.valueOf(rawUser.get("password"));
-        return new User(id, roles, password);
+        return new User(id, username, email, roles, password);
+    }
+
+    @Override
+    public User findUserByEmail(final String email) {
+        Map<String, Object> rawUser;
+        String sqlUser = "SELECT username, password, id FROM users u WHERE u.enabled = true AND u.email = ?";
+        try {
+            rawUser = jdbcOperations.queryForMap(sqlUser, email);
+        } catch (IncorrectResultSetColumnCountException e) {
+            return  null;
+        }
+
+        String id = String.valueOf(rawUser.get("id"));
+
+        String sqlRoles = "SELECT user_id, role FROM user_roles WHERE user_id = ?";
+        List<String> roles = new ArrayList<>();
+        jdbcOperations.query(sqlRoles, resultSet -> {
+            String role = resultSet.getString("role");
+            roles.add(role);
+        }, id);
+
+        String username = String.valueOf(rawUser.get("username"));
+        String password = String.valueOf(rawUser.get("password"));
+        return new User(id, username, email, roles, password);
     }
 
     @Override
     public List<User> findAll() {
         HashMap<String, User> users = new HashMap<>();
 
-        for (Map<String, Object> row : jdbcOperations.queryForList(
-                "SELECT username, role FROM user_roles a" +
-                        " WHERE EXISTS" +
-                        " (SELECT * FROM users u WHERE" +
-                        " u.username = a.username AND u.enabled = true)")) {
+        List<Map<String, Object>> rows = jdbcOperations.queryForList(
+                "SELECT u.id AS user_id, u.username, ur.role " +
+                        "FROM users u " +
+                        "JOIN user_roles ur ON u.id = ur.user_id " +
+                        "WHERE u.enabled = true"
+        );
 
+        for (Map<String, Object> row : rows) {
+            String userId = String.valueOf(row.get("user_id"));
+            String emal = String.valueOf(row.get("email"));
             String username = String.valueOf(row.get("username"));
-            String newRole = String.valueOf(row.get("role"));
-            User user = users.computeIfAbsent(username, name -> new User(name, new ArrayList<>()));
-            List<String> roles = user.getRoles();
-            roles.add(newRole);
+            String role = String.valueOf(row.get("role"));
+
+            User user = users.computeIfAbsent(userId, id -> new User(userId, username, emal, new ArrayList<>()));
+            user.getRoles().add(role);
         }
 
         return new ArrayList<>(users.values());

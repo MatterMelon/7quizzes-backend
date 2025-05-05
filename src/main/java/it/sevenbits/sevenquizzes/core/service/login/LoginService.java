@@ -20,7 +20,7 @@ public class LoginService implements ILoginService {
 
     @Override
     public User login(final Login login) {
-        User user = userRepository.findUserById(login.getLogin());
+        User user = userRepository.findUserByEmail(login.getLogin());
 
         if (user == null) {
             throw new LoginFailedException("User " +  login.getLogin() + " not found.");
@@ -30,6 +30,6 @@ public class LoginService implements ILoginService {
             throw new LoginFailedException("Wrong password.");
         }
 
-        return new User(user.getUsername(), user.getRoles());
+        return new User(user.getUserId(), user.getEmail(),  user.getUsername(), user.getRoles());
     }
 }

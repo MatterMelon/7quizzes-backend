@@ -6,5 +6,6 @@ import java.util.List;
 
 public interface IDatabaseUserRepository {
     User findUserById(String id);
+    User findUserByEmail(String email);
     List<User> findAll();
 }

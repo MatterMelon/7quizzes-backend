@@ -11,7 +11,11 @@ import java.util.List;
  */
 public class User {
     @JsonProperty
+    private final String id;
+    @JsonProperty
     private final String username;
+    @JsonProperty
+    private final String email;
     @JsonProperty
     private final List<String> roles;
     @JsonIgnore
@@ -19,31 +23,47 @@ public class User {
 
     /**
      * Default constructor
+     * @param id user id
      * @param username username
+     * @param email email
      * @param roles user roles
      * @param password password
      */
-    public User(final String username, final List<String> roles, final String password) {
+    public User(final String id, final String username, final String email, final List<String> roles, final String password) {
+        this.id = id;
         this.username = username;
+        this.email = email;
         this.roles = roles;
         this.password = password;
     }
 
     /**
      * Constructor for JSON
+     * @param id user id
      * @param username username
+     * @param email email
      * @param roles user roles
      */
     @JsonCreator
-    public User(final String username, final List<String> roles) {
+    public User(final String id, final String username, final String email, final List<String> roles) {
+        this.id = id;
         this.username = username;
+        this.email = email;
         this.password = null;
         this.roles = roles;
     }
 
+    @JsonIgnore
+    public String getUserId() {
+        return id;
+    }
 
     public String getUsername() {
         return username;
+    }
+
+    public String getEmail() {
+        return email;
     }
 
     public List<String> getRoles() {
