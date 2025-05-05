@@ -28,9 +28,10 @@ public class JsonWebTokenService implements IJwtTokenService {
                 .setSigningKey(settings.getTokenSigningKey()).parseClaimsJws(token);
 
         String subject = claims.getBody().getSubject();
+        String id = claims.getBody().get(ID, String.class);
         List<String> roles = claims.getBody().get(ROLES, List.class);
 
-        return new UserCredentials(subject, Collections.unmodifiableList(roles));
+        return new UserCredentials(id, subject, Collections.unmodifiableList(roles));
     }
 
     @Override

@@ -7,6 +7,12 @@ import java.util.Set;
  */
 public interface IUserCredentials {
     /**
+     * Get user id
+     * @return id
+     */
+    String getId();
+
+    /**
      * Get username
      * @return username
      */
