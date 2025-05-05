@@ -9,6 +9,7 @@ import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
 import it.sevenbits.sevenquizzes.web.model.GetRoomResponse;
 import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 import it.sevenbits.sevenquizzes.web.model.PlayerId;
+import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -40,6 +41,7 @@ public class RoomController {
      * @return GetRoomsResponse dto
      */
     @GetMapping(path = "/rooms")
+    @AuthRoleRequired("USER")
     public ResponseEntity<List<GetRoomsResponse>> getAllRooms() {
         List<Room> rooms = roomService.getAllRooms();
         List<GetRoomsResponse> response = rooms.stream().map(
@@ -54,6 +56,7 @@ public class RoomController {
      * @return GetRoomResponse DTO
      */
     @GetMapping(path = "/rooms/{id}")
+    @AuthRoleRequired("USER")
     public ResponseEntity<GetRoomResponse> getRoomById(@PathVariable final String id) {
         try {
             Room room = roomService.getRoomById(id);
@@ -71,6 +74,7 @@ public class RoomController {
      * @return CreateRoomResponse dto
      */
     @PostMapping(value = "/rooms")
+    @AuthRoleRequired("USER")
     public ResponseEntity<CreateRoomResponse> createRoom(
             @RequestBody final CreateRoomRequestBody requestBody
     ) {
@@ -94,6 +98,7 @@ public class RoomController {
      * @return void
      */
     @PostMapping(value = "/rooms/leave")
+    @AuthRoleRequired("USER")
     public ResponseEntity<Void> leaveRoom(@RequestBody final PlayerId playerId) {
         try {
             roomService.leaveRoom(playerId.getPlayerId());

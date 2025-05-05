@@ -32,6 +32,7 @@ public class UserController {
      * @return users list
      */
     @GetMapping(value = "/users")
+    @AuthRoleRequired("ADMIN")
     public ResponseEntity<List<User>> getAllUsers() {
         return ResponseEntity.ok(userRepositroy.findAll());
     }
@@ -42,6 +43,7 @@ public class UserController {
      * @return user
      */
     @GetMapping(value = "/users/{id}")
+    @AuthRoleRequired("ADMIN")
     public ResponseEntity<User> getUserInfo(@PathVariable final String id) {
         return Optional
                 .ofNullable(userRepositroy.findUserById(id))

@@ -9,6 +9,7 @@ import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.AnswerIdBody;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 import it.sevenbits.sevenquizzes.web.model.QuestionDetails;
+import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -47,6 +48,7 @@ public class QuestionController {
      * @throws Exception e
      */
     @GetMapping(path = "rooms/{roomId}/game/question/{questionId}")
+    @AuthRoleRequired("USER")
     public ResponseEntity<QuestionDetails> getQuestionDetailsById(
             @PathVariable final String roomId,
             @PathVariable final String questionId
@@ -78,6 +80,7 @@ public class QuestionController {
      * @return answer response
      */
     @PostMapping(value = "/rooms/{roomId}/game/question/{questionId}/answer")
+    @AuthRoleRequired("USER")
     public ResponseEntity<AnswerResponse> answer(
             @PathVariable final String roomId,
             @PathVariable final String questionId,
