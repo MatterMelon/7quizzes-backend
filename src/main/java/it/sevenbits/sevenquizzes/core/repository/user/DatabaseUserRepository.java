@@ -25,7 +25,7 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
     @Override
     public User findUserById(final String id) {
         Map<String, Object> rawUser;
-        String sqlUser = "SELECT username, password FROM users u WHERE u.enabled = true AND u.id = ?";
+        String sqlUser = "SELECT username, email, password FROM users u WHERE u.enabled = true AND u.id = ?";
         try {
             rawUser = jdbcOperations.queryForMap(sqlUser, id);
         } catch (IncorrectResultSetColumnCountException e) {
@@ -48,7 +48,7 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
     @Override
     public User findUserByEmail(final String email) {
         Map<String, Object> rawUser;
-        String sqlUser = "SELECT username, password, id FROM users u WHERE u.enabled = true AND u.email = ?";
+        String sqlUser = "SELECT username, password, email, id FROM users u WHERE u.enabled = true AND u.email = ?";
         try {
             rawUser = jdbcOperations.queryForMap(sqlUser, email);
         } catch (IncorrectResultSetColumnCountException e) {
@@ -82,11 +82,11 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
 
         for (Map<String, Object> row : rows) {
             String userId = String.valueOf(row.get("user_id"));
-            String emal = String.valueOf(row.get("email"));
+            String email = String.valueOf(row.get("email"));
             String username = String.valueOf(row.get("username"));
             String role = String.valueOf(row.get("role"));
 
-            User user = users.computeIfAbsent(userId, id -> new User(userId, username, emal, new ArrayList<>()));
+            User user = users.computeIfAbsent(userId, id -> new User(userId, username, email, new ArrayList<>()));
             user.getRoles().add(role);
         }
 
