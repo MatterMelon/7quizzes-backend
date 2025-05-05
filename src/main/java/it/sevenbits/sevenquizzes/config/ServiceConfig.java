@@ -42,10 +42,11 @@ public class ServiceConfig {
     @Bean
     public IGameService gameService(
             final IGameRepository gameRepository,
+            final IRoomRepository roomRepository,
             final IQuestionRepository questionRepository,
             final IQuestionService questionService
     ) {
-        return new GameService(gameRepository, questionRepository, questionService);
+        return new GameService(gameRepository, roomRepository, questionRepository, questionService);
     }
 
     /**

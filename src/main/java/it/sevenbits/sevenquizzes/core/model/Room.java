@@ -1,5 +1,6 @@
 package it.sevenbits.sevenquizzes.core.model;
 
+import java.util.ArrayList;
 import java.util.List;
 
 /**
@@ -9,7 +10,7 @@ public class Room {
     private  final String id;
     private final String ownerId;
     private final String name;
-    private final List<Player> players;
+    private List<Player> players;
 
     /**
      * Default constructor
@@ -23,6 +24,19 @@ public class Room {
         this.ownerId = ownerId;
         this.name = name;
         this.players = players;
+    }
+
+    /**
+     * Without player
+     * @param id id
+     * @param ownerId ownwer id
+     * @param name name
+     */
+    public Room(final String id, final String ownerId, final String name) {
+        this.id = id;
+        this.ownerId = ownerId;
+        this.name = name;
+        this.players = new ArrayList<>();
     }
 
     public String getId() {
@@ -39,5 +53,9 @@ public class Room {
 
     public List<Player> getPlayers() {
         return players;
+    }
+
+    public void setPlayers(final List<Player> players) {
+        this.players = players;
     }
 }

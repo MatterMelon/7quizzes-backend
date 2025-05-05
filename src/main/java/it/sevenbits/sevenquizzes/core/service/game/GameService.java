@@ -1,12 +1,11 @@
 package it.sevenbits.sevenquizzes.core.service.game;
 
-import it.sevenbits.sevenquizzes.core.model.Game;
-import it.sevenbits.sevenquizzes.core.model.GameInfo;
-import it.sevenbits.sevenquizzes.core.model.GameStatus;
-import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.model.*;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.exception.FailedToStartGameException;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import org.springframework.dao.EmptyResultDataAccessException;
 
@@ -18,21 +17,25 @@ import java.util.List;
  */
 public class GameService implements IGameService {
     private final IGameRepository gameRepository;
+    private final IRoomRepository roomRepository;
     private final IQuestionRepository questionRepository;
     private  final IQuestionService questionService;
 
     /**
      * Default constructor
      * @param gameRepository game repository bean
+     * @param roomRepository room repo bean
      * @param questionRepository question repository bean
      * @param questionService question service bean
      */
     public GameService(
             final IGameRepository gameRepository,
+            final IRoomRepository roomRepository,
             final IQuestionRepository questionRepository,
             final IQuestionService questionService
     ) {
         this.gameRepository = gameRepository;
+        this.roomRepository = roomRepository;
         this.questionRepository = questionRepository;
         this.questionService = questionService;
     }
@@ -42,6 +45,12 @@ public class GameService implements IGameService {
         if (gameRepository.getGameByRoomId(roomId) != null) {
             throw new GameIsAlreadyRunningException("Game in this room is already running");
         }
+
+        Room room = roomRepository.getRoomByHostId(playerId);
+        if (room == null) {
+            throw new FailedToStartGameException("You must be the owner of the to start the game");
+        }
+
         Game game = gameRepository.createGame(roomId, playerId);
         List<Question> questions = questionRepository.pickRandomQuestions(questionCount);
         gameRepository.fillGameWithQuestions(game.getId(), questions);

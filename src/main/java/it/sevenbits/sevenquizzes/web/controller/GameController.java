@@ -5,6 +5,7 @@ import it.sevenbits.sevenquizzes.core.model.GameInfo;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
+import it.sevenbits.sevenquizzes.exception.FailedToStartGameException;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.*;
@@ -92,7 +93,7 @@ public class GameController {
             return ResponseEntity.ok(response);
         } catch (RoomNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (GameIsAlreadyRunningException e) {
+        } catch (GameIsAlreadyRunningException | FailedToStartGameException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
         } catch (Exception e) {
             e.printStackTrace();

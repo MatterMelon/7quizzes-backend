@@ -142,13 +142,13 @@ public class DatabaseQuestionRepository implements IQuestionRepository {
     @Override
     public String getNextGameQuestionId(final String gameId, final String currentQuestionId) throws SQLException {
         String sql = "SELECT * FROM game_question WHERE game_id = ?"
-        + "AND question_number > (SELECT question_number FROM game_question WHERE question_id = ?)"
-        + "ORDER BY question_id ASC LIMIT 1";
+        + " AND question_number > (SELECT question_number FROM game_question WHERE question_id = ? AND game_id = ?)"
+        + " ORDER BY question_id ASC LIMIT 1";
 
         List<String> results = jdbcOperations.query(
                 sql,
                 (rs, rowNum) -> rs.getString("question_id"),
-                gameId, currentQuestionId
+                gameId, currentQuestionId, gameId
         );
 
         return results.isEmpty() ? null : results.get(0);

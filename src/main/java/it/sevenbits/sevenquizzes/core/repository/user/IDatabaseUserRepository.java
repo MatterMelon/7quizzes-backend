@@ -11,4 +11,5 @@ public interface IDatabaseUserRepository {
     List<User> findAll();
     User createUser(String username, String password, String email);
     void assignRole(String id ,String role);
+
 }

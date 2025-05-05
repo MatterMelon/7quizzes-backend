@@ -2,6 +2,7 @@ package it.sevenbits.sevenquizzes.web.model;
 
 import com.fasterxml.jackson.annotation.JsonCreator;
 import com.fasterxml.jackson.annotation.JsonProperty;
+import com.fasterxml.jackson.annotation.JsonPropertyOrder;
 import it.sevenbits.sevenquizzes.core.model.Player;
 
 import java.util.ArrayList;
@@ -23,12 +24,11 @@ public class GetRoomResponse {
      * @param name room name
      * @param players players list
      */
-    @JsonCreator
     public GetRoomResponse(
-           @JsonProperty final String id,
-           @JsonProperty final String ownerId,
-           @JsonProperty final String name,
-           @JsonProperty final List<Player> players
+           final String id,
+           final String ownerId,
+           final String name,
+           final List<Player> players
     ) {
         this.roomId = id;
         this.ownerId = ownerId;

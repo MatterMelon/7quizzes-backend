@@ -1,11 +1,11 @@
 package it.sevenbits.sevenquizzes.core.repository.room;
 
+import it.sevenbits.sevenquizzes.core.model.Player;
 import it.sevenbits.sevenquizzes.core.model.Room;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
 
-import java.util.List;
-import java.util.UUID;
+import java.util.*;
 
 /**
  * Database implementation of a room repository
@@ -28,40 +28,67 @@ public class DatabaseRoomRepository implements IRoomRepository {
 
     @Override
     public List<Room> getAllRooms() {
-        return jdbcOperations.query(
-                "SELECT * FROM room",
-                (resultSet, i) -> {
-                    String id = resultSet.getString("id");
-                    String name = resultSet.getString("name");
-                    String playerId = resultSet.getString("player_id");
-                    return new Room(id, name, playerId);
+        Map<String, List<Player>> playersByRoomId = new HashMap<>();
+
+        jdbcOperations.query(
+                "SELECT room_id, player_id FROM room_player",
+                rs -> {
+                    String roomId = rs.getString("room_id");
+                    Player player = new Player(rs.getString("player_id"));
+                    playersByRoomId
+                            .computeIfAbsent(roomId, k -> new ArrayList<>())
+                            .add(player);
                 });
+
+        return jdbcOperations.query(
+                "SELECT id, owner_id, name FROM room",
+                (rs, rowNum) -> new Room(
+                        rs.getString("id"),
+                        rs.getString("owner_id"),
+                        rs.getString("name"),
+                        playersByRoomId.getOrDefault(rs.getString("id"), Collections.emptyList())
+                ));
     }
 
     @Override
     public Room getRoomById(final String roomId) {
-        return jdbcOperations.queryForObject(
-                "SELECT * FROM room WHERE id = ?", (resultSet, i) -> {
-                    String id = resultSet.getString("id");
-                    String name = resultSet.getString("name");
-                    String playerId = resultSet.getString("player_id");
-                    return new Room(id, name, playerId);
-                }, roomId
+        Room room = jdbcOperations.queryForObject(
+                "SELECT id, name, owner_id FROM room WHERE id = ?",
+                (resultSet, i) -> new Room(
+                        resultSet.getString("id"),
+                        resultSet.getString("owner_id"),
+                        resultSet.getString("name")
+                ),
+                roomId
         );
+
+        List<Player> players = jdbcOperations.query(
+                "SELECT player_id FROM room_player WHERE room_id = ?",
+                (resultSet, i) -> new Player(resultSet.getString("player_id")),
+                roomId
+        );
+
+        assert room != null;
+        room.setPlayers(players);
+
+        return room;
     }
 
     @Override
     public Room createRoom(final String name, final String playerId) {
         String id = getNextId();
-        jdbcOperations.update("INSERT INTO room (id, name, player_id) VALUES (?, ?, ?)", id, name, playerId);
-        return new Room(id, name, playerId);
+        jdbcOperations.update("INSERT INTO room (id, name, owner_id) VALUES (?, ?, ?)", id, name, playerId);
+        jdbcOperations.update("INSERT INTO room_player (room_id, player_id) VALUES (?, ?)", id, playerId);
+        Player host = new Player(playerId);
+        List<Player> players = new ArrayList<>();
+        players.add(host);
+        return new Room(id, playerId, name, players);
     }
 
     @Override
     public void leaveRoom(final String playerId) {
         jdbcOperations.update(
-                "UPDATE room SET player_id = ? WHERE player_id = ?",
-                "",
+                "DELETE FROM room_player WHERE player_id = ?",
                 playerId
         );
     }
@@ -70,16 +97,22 @@ public class DatabaseRoomRepository implements IRoomRepository {
     public Room getRoomByHostId(final String hostPlayerId) {
         try {
             return jdbcOperations.queryForObject(
-                    "SELECT * FROM room WHERE player_id = ?", (resultSet, i) -> {
+                    "SELECT * FROM room WHERE owner_id = ?", (resultSet, i) -> {
                         String id = resultSet.getString("id");
                         String name = resultSet.getString("name");
-                        String playerId = resultSet.getString("player_id");
-                        return new Room(id, name, playerId);
+                        String playerId = resultSet.getString("owner_id");
+                        return new Room(id, playerId, name);
                     }, hostPlayerId
             );
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
 
+    }
+
+    @Override
+    public void deleteRoomById(final String roomId) {
+        jdbcOperations.update("DELETE FROM room WHERE id = ?", roomId);
+        jdbcOperations.update("DELETE FROM room_player WHERE room_id = ?", roomId);
     }
 }

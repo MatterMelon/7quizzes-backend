@@ -411,6 +411,7 @@ public class DatabaseQuestionRepositoryTest {
                 anyString(),
                 any(RowMapper.class),
                 anyString(),
+                anyString(),
                 anyString()
         )).thenReturn(mockQueryResults);
 
@@ -419,6 +420,7 @@ public class DatabaseQuestionRepositoryTest {
         verify(mockJdbcOperations, times(1)).query(
                 anyString(),
                 any(RowMapper.class),
+                anyString(),
                 anyString(),
                 anyString()
         );
@@ -436,6 +438,7 @@ public class DatabaseQuestionRepositoryTest {
         when(mockJdbcOperations.query(
                 anyString(),
                 any(RowMapper.class),
+                anyString(),
                 anyString(),
                 anyString()
         )).thenReturn(mockQueryResults);

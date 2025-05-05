@@ -2,6 +2,7 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.User;
 import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
+import it.sevenbits.sevenquizzes.web.model.WhoAmIResponse;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.http.ResponseEntity;
@@ -53,10 +54,10 @@ public class UserController {
 
     @GetMapping(path = "/whoami")
     @AuthRoleRequired("USER")
-    public ResponseEntity<IUserCredentials> get(
+    public ResponseEntity<WhoAmIResponse> get(
            final IUserCredentials userCredentials
     ) {
-        return ResponseEntity.ok(userCredentials);
+        return ResponseEntity.ok(new WhoAmIResponse(userCredentials.getId(), userCredentials.getUsername(), userCredentials.getRoles()));
     }
 
 }

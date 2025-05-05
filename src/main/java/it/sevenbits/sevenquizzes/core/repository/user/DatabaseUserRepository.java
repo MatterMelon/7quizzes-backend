@@ -75,7 +75,7 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
         HashMap<String, User> users = new HashMap<>();
 
         List<Map<String, Object>> rows = jdbcOperations.queryForList(
-                "SELECT u.id AS user_id, u.username, ur.role " +
+                "SELECT u.id AS user_id, u.username, u.email, ur.role " +
                         "FROM users u " +
                         "JOIN user_roles ur ON u.id = ur.user_id " +
                         "WHERE u.enabled = true"

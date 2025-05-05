@@ -41,4 +41,10 @@ public interface IRoomRepository {
      * @return room
      */
     Room getRoomByHostId(String playerId);
+
+    /**
+     * Delete room
+     * @param roomId roomId
+     */
+    void deleteRoomById(String roomId);
 }
