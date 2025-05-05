@@ -10,6 +10,7 @@ import it.sevenbits.sevenquizzes.web.model.GetRoomResponse;
 import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 import it.sevenbits.sevenquizzes.web.model.PlayerId;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
+import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -60,7 +61,7 @@ public class RoomController {
     public ResponseEntity<GetRoomResponse> getRoomById(@PathVariable final String id) {
         try {
             Room room = roomService.getRoomById(id);
-            GetRoomResponse response = new GetRoomResponse(room.getId(), room.getName(), room.getPlayerId());
+            GetRoomResponse response = new GetRoomResponse(room.getId(), room.getOwnerId(), room.getName(), room.getPlayers());
             return ResponseEntity.ok(response);
         } catch (EmptyResultDataAccessException e) {
             return new ResponseEntity<>(HttpStatus.NOT_FOUND);
@@ -71,17 +72,19 @@ public class RoomController {
     /**
      * Creates a room
      * @param requestBody CreateRoomRequestBody dto
+     * @param userCredentials user credentials
      * @return CreateRoomResponse dto
      */
     @PostMapping(value = "/rooms")
     @AuthRoleRequired("USER")
     public ResponseEntity<CreateRoomResponse> createRoom(
-            @RequestBody final CreateRoomRequestBody requestBody
+            @RequestBody final CreateRoomRequestBody requestBody,
+            final IUserCredentials userCredentials
     ) {
         try {
             Room room = roomService.createRoom(
                     requestBody.getRoomName(),
-                    requestBody.getPlayerId()
+                    userCredentials.getId()
             );
             CreateRoomResponse response = new CreateRoomResponse(room.getId(), room.getName(), room.getPlayerId());
             return ResponseEntity.ok(response);
@@ -94,14 +97,14 @@ public class RoomController {
 
     /**
      * Delete a player form a room
-     * @param playerId player id to delete
+     * @param userCredentials user credentials
      * @return void
      */
     @PostMapping(value = "/rooms/leave")
     @AuthRoleRequired("USER")
-    public ResponseEntity<Void> leaveRoom(@RequestBody final PlayerId playerId) {
+    public ResponseEntity<Void> leaveRoom(final IUserCredentials userCredentials) {
         try {
-            roomService.leaveRoom(playerId.getPlayerId());
+            roomService.leaveRoom(userCredentials.getId());
             return ResponseEntity.ok().build();
         } catch (UserNotInTheRoomExceprion e) {
             return new ResponseEntity<>(HttpStatus.CONFLICT);
