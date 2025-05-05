@@ -1,13 +1,14 @@
 package it.sevenbits.sevenquizzes.core.repository.user;
 
+import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.model.User;
+import it.sevenbits.sevenquizzes.core.repository.security.IPasswordEncoder;
+import it.sevenbits.sevenquizzes.web.model.RegistrationBody;
+import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.IncorrectResultSetColumnCountException;
 import org.springframework.jdbc.core.JdbcOperations;
 
-import java.util.ArrayList;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
+import java.util.*;
 
 /**
  * Database user repository
@@ -51,7 +52,7 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
         String sqlUser = "SELECT username, password, email, id FROM users u WHERE u.enabled = true AND u.email = ?";
         try {
             rawUser = jdbcOperations.queryForMap(sqlUser, email);
-        } catch (IncorrectResultSetColumnCountException e) {
+        } catch (IncorrectResultSetColumnCountException | EmptyResultDataAccessException e) {
             return  null;
         }
 
@@ -91,5 +92,19 @@ public class DatabaseUserRepository implements IDatabaseUserRepository {
         }
 
         return new ArrayList<>(users.values());
+    }
+
+    @Override
+    public User createUser(final String username, final String password, final String email) {
+        String id = UUID.randomUUID().toString();
+        String sql = "INSERT INTO users (username, password, enabled, email, id) VALUES (?, ?, ?, ?, ?)";
+        jdbcOperations.update(sql, username, password, true, email, id);
+        return new User(id, username, email, new ArrayList<>());
+    }
+
+    @Override
+    public void assignRole(final String id, final String role) {
+        String sql = "INSERT INTO user_roles (user_id, role) values (?, ?)";
+        jdbcOperations.update(sql, id, role);
     }
 }

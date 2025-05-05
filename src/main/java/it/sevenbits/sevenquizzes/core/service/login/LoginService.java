@@ -4,7 +4,9 @@ import it.sevenbits.sevenquizzes.core.model.User;
 import it.sevenbits.sevenquizzes.core.repository.security.IPasswordEncoder;
 import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
 import it.sevenbits.sevenquizzes.exception.LoginFailedException;
+import it.sevenbits.sevenquizzes.exception.SignUpFailedException;
 import it.sevenbits.sevenquizzes.web.model.Login;
+import it.sevenbits.sevenquizzes.web.model.RegistrationBody;
 
 public class LoginService implements ILoginService {
     private final IDatabaseUserRepository userRepository;
@@ -31,5 +33,18 @@ public class LoginService implements ILoginService {
         }
 
         return new User(user.getUserId(), user.getEmail(),  user.getUsername(), user.getRoles());
+    }
+
+    @Override
+    public void createUser(final RegistrationBody registrationBody) {
+        if (userRepository.findUserByEmail(registrationBody.getEmail()) != null) {
+            throw new SignUpFailedException("User with this email already exists");
+        }
+
+        String passwordHash = passwordEncoder.encode(registrationBody.getPassword());
+        String role = "USER";
+
+        User newUser = userRepository.createUser(registrationBody.getName(), passwordHash, registrationBody.getEmail());
+        userRepository.assignRole(newUser.getUserId(), role);
     }
 }

@@ -2,10 +2,13 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.User;
 import it.sevenbits.sevenquizzes.core.service.login.ILoginService;
+import it.sevenbits.sevenquizzes.exception.SignUpFailedException;
 import it.sevenbits.sevenquizzes.web.model.Login;
+import it.sevenbits.sevenquizzes.web.model.RegistrationBody;
 import it.sevenbits.sevenquizzes.web.model.Token;
 import it.sevenbits.sevenquizzes.web.security.IJwtTokenService;
 import org.springframework.beans.factory.annotation.Qualifier;
+import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
@@ -34,6 +37,16 @@ public class LoginController {
         User user = loginService.login(login);
         String token = jwtTokenService.createToken(user);
         return new Token(token);
+    }
+
+    @PostMapping(value = "/signup")
+    public ResponseEntity<Void> register(@RequestBody final RegistrationBody registrationBody) {
+        try {
+            loginService.createUser(registrationBody);
+            return ResponseEntity.ok().build();
+        } catch (SignUpFailedException e) {
+            return ResponseEntity.badRequest().build();
+        }
     }
 
 }
