@@ -9,26 +9,18 @@ import jakarta.annotation.Nonnull;
  */
 public class CreateRoomRequestBody {
     @Nonnull
-    private final String playerId;
-    @Nonnull
     private final String roomName;
 
     /**
      * Default constructor
-     * @param playerId player id
      * @param roomName room name
      */
     @JsonCreator
-    public CreateRoomRequestBody(@JsonProperty final String playerId, @JsonProperty final String roomName) {
-        this.playerId = playerId;
+    public CreateRoomRequestBody(@JsonProperty final String roomName) {
         this.roomName = roomName;
     }
 
     public String getRoomName() {
         return roomName;
-    }
-
-    public String getPlayerId() {
-        return playerId;
     }
 }
