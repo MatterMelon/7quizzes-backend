@@ -9,6 +9,7 @@ import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.*;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
+import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -76,17 +77,17 @@ public class GameController {
     /**
      * Starts a game
      * @param roomId room id
-     * @param playerId player id
+     * @param userCredentials user credentials
      * @return first question id
      */
     @PostMapping(path = "/rooms/{roomId}/game/start")
     @AuthRoleRequired("USER")
     public ResponseEntity<GameStartResponse> start(
             @PathVariable final String roomId,
-            @RequestBody final PlayerId playerId
+            final IUserCredentials userCredentials
             ) {
         try {
-            String questionId = gameService.start(roomId, playerId.getPlayerId(), questionCount);
+            String questionId = gameService.start(roomId, userCredentials.getId(), questionCount);
             GameStartResponse response = new GameStartResponse(questionId);
             return ResponseEntity.ok(response);
         } catch (RoomNotFoundException e) {

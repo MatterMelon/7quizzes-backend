@@ -1,5 +1,7 @@
 package it.sevenbits.sevenquizzes.web.model;
 
+import it.sevenbits.sevenquizzes.core.model.Player;
+
 import java.util.ArrayList;
 import java.util.List;
 
@@ -9,18 +11,18 @@ import java.util.List;
 public class CreateRoomResponse {
     private final String roomId;
     private final String roomName;
-    private final List<String> players = new ArrayList<>();
+    private final List<Player> players;
 
     /**
      * Default constructor
      * @param id room id
      * @param name room name
-     * @param playerId player id
+     * @param players room players
      */
-    public CreateRoomResponse(final String id, final String name, final String playerId) {
+    public CreateRoomResponse(final String id, final String name, final List<Player> players) {
         this.roomId = id;
         this.roomName = name;
-        this.players.add(playerId);
+        this.players = players;
     }
 
     public String getRoomId() {
@@ -31,7 +33,7 @@ public class CreateRoomResponse {
         return roomName;
     }
 
-    public List<String> getPlayers() {
+    public List<Player> getPlayers() {
         return players;
     }
 }
