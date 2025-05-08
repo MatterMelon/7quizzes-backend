@@ -2,6 +2,7 @@ package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.User;
 import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
+import it.sevenbits.sevenquizzes.web.model.UserInfo;
 import it.sevenbits.sevenquizzes.web.model.WhoAmIResponse;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
@@ -12,6 +13,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Optional;
+import java.util.stream.Collectors;
 
 /**
  * User repository
@@ -34,8 +36,12 @@ public class UserController {
      */
     @GetMapping(value = "/users")
     @AuthRoleRequired("ADMIN")
-    public ResponseEntity<List<User>> getAllUsers() {
-        return ResponseEntity.ok(userRepositroy.findAll());
+    public ResponseEntity<List<UserInfo>> getAllUsers() {
+        List<User> users = userRepositroy.findAll();
+        List<UserInfo> response = users.stream().map(
+                user -> new UserInfo(user.getUserId(), user.getUsername(), user.getRoles())
+        ).toList();
+        return ResponseEntity.ok(response);
     }
 
     /**
