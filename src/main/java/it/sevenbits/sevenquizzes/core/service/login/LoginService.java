@@ -40,7 +40,7 @@ public class LoginService implements ILoginService {
             throw new LoginFailedException("Wrong password.");
         }
 
-        return new User(user.getUserId(), user.getEmail(),  user.getUsername(), user.getRoles());
+        return new User(user.getUserId(), user.getUsername(),  user.getEmail(), user.getRoles());
     }
 
     @Override
