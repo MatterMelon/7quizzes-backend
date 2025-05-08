@@ -7,7 +7,7 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * Token model
  */
 public class Token {
-    private final String token;
+    private final String accessToken;
 
     /**
      * Default constructor
@@ -15,10 +15,10 @@ public class Token {
      */
     @JsonCreator
     public Token(@JsonProperty final String token) {
-        this.token = token;
+        this.accessToken = token;
     }
 
-    public String getToken() {
-        return token;
+    public String getAccessToken() {
+        return accessToken;
     }
 }
