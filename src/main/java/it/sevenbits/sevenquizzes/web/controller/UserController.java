@@ -51,10 +51,14 @@ public class UserController {
      */
     @GetMapping(value = "/users/{id}")
     @AuthRoleRequired("ADMIN")
-    public ResponseEntity<User> getUserInfo(@PathVariable final String id) {
+    public ResponseEntity<UserInfo> getUserInfo(@PathVariable final String id) {
         return Optional
                 .ofNullable(userRepositroy.findUserById(id))
-                .map(user -> ResponseEntity.ok().body(user))
+                .map(
+                        user -> ResponseEntity.ok().body(
+                                new UserInfo(user.getUserId(), user.getUsername(), user.getRoles())
+                        )
+                )
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
