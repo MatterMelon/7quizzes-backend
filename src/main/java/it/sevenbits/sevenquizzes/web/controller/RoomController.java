@@ -85,7 +85,7 @@ public class RoomController {
                     requestBody.getRoomName(),
                     userCredentials.getId()
             );
-            CreateRoomResponse response = new CreateRoomResponse(room.getId(), room.getName(), room.getPlayers());
+            CreateRoomResponse response = new CreateRoomResponse(room.getId(), room.getOwnerId(), room.getName(), room.getPlayers());
             return ResponseEntity.ok(response);
         } catch (UserExistsInAnotherRoomException e) {
             return new ResponseEntity<>(HttpStatus.CONFLICT);
