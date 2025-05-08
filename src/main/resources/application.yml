@@ -1,0 +1,12 @@
+server:
+  port: 8080
+spring:
+  datasource:
+    jdbcUrl: jdbc:postgresql://localhost:5432/seven_quizzes
+    username: seven_quizzes
+    password: seven_password
+    driver-class-name: org.postgresql.Driver
+jwt:
+  issuer: 'dil2232@gmail.com'
+  signingKey: 'talspoc120nxjsapqke1d77'
+  aTokenDuration: 30

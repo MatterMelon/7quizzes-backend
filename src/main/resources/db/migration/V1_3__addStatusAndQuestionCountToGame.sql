@@ -1,0 +1,1 @@
+ALTER TABLE game ADD COLUMN question_count int, ADD COLUMN status varchar;
