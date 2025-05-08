@@ -7,24 +7,24 @@ import com.fasterxml.jackson.annotation.JsonProperty;
  * Login model
  */
 public class Login {
-    private final String login;
+    private final String email;
     private final String password;
 
     /**
      * Default constructor
-     * @param login login
+     * @param email email
      * @param password password
      */
     @JsonCreator
     public Login(
-            @JsonProperty("login") final String login,
+            @JsonProperty("email") final String email,
             @JsonProperty("password") final String password) {
-        this.login = login;
+        this.email = email;
         this.password = password;
     }
 
-    public String getLogin() {
-        return login;
+    public String getEmail() {
+        return email;
     }
 
     public String getPassword() {

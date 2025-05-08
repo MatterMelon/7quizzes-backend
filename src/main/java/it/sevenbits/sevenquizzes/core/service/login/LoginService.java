@@ -30,10 +30,10 @@ public class LoginService implements ILoginService {
 
     @Override
     public User login(final Login login) {
-        User user = userRepository.findUserByEmail(login.getLogin());
+        User user = userRepository.findUserByEmail(login.getEmail());
 
         if (user == null) {
-            throw new LoginFailedException("User " +  login.getLogin() + " not found.");
+            throw new LoginFailedException("User " +  login.getEmail() + " not found.");
         }
 
         if (!passwordEncoder.matches(login.getPassword(), user.getPassword())) {
