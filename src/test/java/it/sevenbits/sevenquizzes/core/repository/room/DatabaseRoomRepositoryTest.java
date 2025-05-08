@@ -1,11 +1,13 @@
 package it.sevenbits.sevenquizzes.core.repository.room;
 
+import it.sevenbits.sevenquizzes.core.model.Player;
 import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
 import org.junit.jupiter.api.BeforeEach;
 import org.junit.jupiter.api.Test;
 import org.springframework.dao.DataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
+import org.springframework.jdbc.core.RowCallbackHandler;
 import org.springframework.jdbc.core.RowMapper;
 
 import java.util.ArrayList;
@@ -30,18 +32,18 @@ public class DatabaseRoomRepositoryTest {
 
     @Test
     public void getAllRooms_calledOnce() {
-        List<GetRoomsResponse> mockResponse = new ArrayList<>();
 
-        when(mockJdbcOperations.query(
-                eq("SELECT * FROM room"),
-                any(RowMapper.class)
-        )).thenReturn(mockResponse);
+        doNothing().when(mockJdbcOperations).query(
+                eq("SELECT room_id, player_id FROM room_player"),
+                any(RowCallbackHandler.class)
+        );
 
         roomRepository.getAllRooms();
 
-        verify(mockJdbcOperations, times(1)).query(
-                eq("SELECT * FROM room"),
-                any(RowMapper.class)
+        // Проверяем вызовы
+        verify(mockJdbcOperations).query(
+                eq("SELECT room_id, player_id FROM room_player"),
+                any(RowCallbackHandler.class)
         );
     }
 
@@ -63,20 +65,34 @@ public class DatabaseRoomRepositoryTest {
     public void getRoomById_calledOnce() {
         Room mockRoom = new Room(
                 "8d4fdd17-41ab-46a5-8e77-aec1b151b19d",
-                "",
+                "1a4fdd17-41ab-46a5-8e77-aec1b151b19d",
                 "7s2vgd23-41ab-46a5-8e77-aec1b151b19d"
         );
 
+        List<Player> mockPlayers = new ArrayList<>();
+
         when(mockJdbcOperations.queryForObject(
-                eq("SELECT * FROM room WHERE id = ?"),
+                eq("SELECT id, name, owner_id FROM room WHERE id = ?"),
                 any(RowMapper.class),
                 eq(mockRoom.getId())
         )).thenReturn(mockRoom);
 
+        when(mockJdbcOperations.query(
+                eq("SELECT player_id FROM room_player WHERE room_id = ?"),
+                any(RowMapper.class),
+                eq(mockRoom.getId())
+        )).thenReturn(mockPlayers);
+
         roomRepository.getRoomById(mockRoom.getId());
 
         verify(mockJdbcOperations, times(1)).queryForObject(
-                eq("SELECT * FROM room WHERE id = ?"),
+                eq("SELECT id, name, owner_id FROM room WHERE id = ?"),
+                any(RowMapper.class),
+                eq(mockRoom.getId())
+        );
+
+        verify(mockJdbcOperations, times(1)).query(
+                eq("SELECT player_id FROM room_player WHERE room_id = ?"),
                 any(RowMapper.class),
                 eq(mockRoom.getId())
         );
@@ -86,15 +102,23 @@ public class DatabaseRoomRepositoryTest {
     public void getRoomById_equals() {
         Room mockRoom = new Room(
                 "8d4fdd17-41ab-46a5-8e77-aec1b151b19d",
-                "",
+                "1a4fdd17-41ab-46a5-8e77-aec1b151b19d",
                 "7s2vgd23-41ab-46a5-8e77-aec1b151b19d"
         );
 
+        List<Player> mockPlayers = new ArrayList<>();
+
         when(mockJdbcOperations.queryForObject(
-                eq("SELECT * FROM room WHERE id = ?"),
+                eq("SELECT id, name, owner_id FROM room WHERE id = ?"),
                 any(RowMapper.class),
                 eq(mockRoom.getId())
         )).thenReturn(mockRoom);
+
+        when(mockJdbcOperations.query(
+                eq("SELECT player_id FROM room_player WHERE room_id = ?"),
+                any(RowMapper.class),
+                eq(mockRoom.getId())
+        )).thenReturn(mockPlayers);
 
         Room actualRoom = roomRepository.getRoomById(mockRoom.getId());
 
@@ -108,11 +132,19 @@ public class DatabaseRoomRepositoryTest {
 
         roomRepository.createRoom(mockName, mockPlayerId);
 
-        String sql = "INSERT INTO room (id, name, player_id) VALUES (?, ?, ?)";
+        String sqlRoom = "INSERT INTO room (id, name, owner_id) VALUES (?, ?, ?)";
+        String sqlRoomPlayer = "INSERT INTO room_player (room_id, player_id) VALUES (?, ?)";
+
         verify(mockJdbcOperations, times(1)).update(
-                eq(sql),
+                eq(sqlRoom),
                 anyString(),
                 eq(mockName),
+                eq(mockPlayerId)
+        );
+
+        verify(mockJdbcOperations, times(1)).update(
+                eq(sqlRoomPlayer),
+                anyString(),
                 eq(mockPlayerId)
         );
     }
@@ -122,12 +154,12 @@ public class DatabaseRoomRepositoryTest {
         String mockName = "Name";
         String mockPlayerId = UUID.randomUUID().toString();
 
+        String sqlRoom = "INSERT INTO room (id, name, owner_id) VALUES (?, ?, ?)";
 
-        String sql = "INSERT INTO room (id, name, player_id) VALUES (?, ?, ?)";
         doThrow(new DataAccessException("Room already exists") {})
                 .when(mockJdbcOperations)
                 .update(
-                        eq(sql),
+                        eq(sqlRoom),
                         anyString(),
                         eq(mockName),
                         eq(mockPlayerId)
@@ -140,34 +172,29 @@ public class DatabaseRoomRepositoryTest {
 
     @Test
     public void leaveRoom_leftSuccessfully() {
-        String sql = "UPDATE room SET player_id = ? WHERE player_id = ?";
+        String sql = "DELETE FROM room_player WHERE player_id = ?";
         String mockPlayerId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
 
         roomRepository.leaveRoom(mockPlayerId);
 
         verify(mockJdbcOperations, times(1)).update(
                 eq(sql),
-                anyString(),
                 eq(mockPlayerId)
         );
     }
 
     @Test
     public void leaveRoom_nothingToLeave() {
-        String sql = "UPDATE room SET player_id = ? WHERE player_id = ?";
+        String sql = "DELETE FROM room_player WHERE player_id = ?";
         String mockPlayerId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
 
-        doThrow(new DataAccessException("Database error") {})
-                .when(mockJdbcOperations)
-                .update(
-                        eq(sql),
-                        anyString(),
-                        eq(mockPlayerId)
-                );
+        when(mockJdbcOperations.update(
+                eq(sql),
+                eq(mockPlayerId)
+        )).thenReturn(0);
 
+        int updatedRows = roomRepository.leaveRoom(mockPlayerId);
 
-        assertThrows(DataAccessException.class, () -> {
-            roomRepository.leaveRoom(mockPlayerId);
-        });
+        assertEquals(0, updatedRows);
     }
 }

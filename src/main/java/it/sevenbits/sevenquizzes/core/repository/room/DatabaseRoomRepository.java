@@ -86,8 +86,8 @@ public class DatabaseRoomRepository implements IRoomRepository {
     }
 
     @Override
-    public void leaveRoom(final String playerId) {
-        jdbcOperations.update(
+    public int leaveRoom(final String playerId) {
+        return jdbcOperations.update(
                 "DELETE FROM room_player WHERE player_id = ?",
                 playerId
         );

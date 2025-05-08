@@ -33,7 +33,7 @@ public interface IRoomRepository {
      * Deletes player host form the room
      * @param playerId player id
      */
-    void leaveRoom(String playerId);
+    int leaveRoom(String playerId);
 
     /**
      * Gers room by id of the host player
