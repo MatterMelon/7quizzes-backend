@@ -35,6 +35,7 @@ public class ServiceConfig {
     /**
      * game service bean
      * @param questionRepository question repo bean
+     * @param roomRepository room repo bean
      * @param gameRepository game repo bean
      * @param questionService question service bean
      * @return game service bean
@@ -59,8 +60,14 @@ public class ServiceConfig {
         return new RoomService(roomRepository);
     }
 
+    /**
+     * Login service bean
+     * @param userRepository user repo bean
+     * @param passwordEncoder password encoder
+     * @return login service
+     */
     @Bean
-    public ILoginService loginService (
+    public ILoginService loginService(
             final IDatabaseUserRepository userRepository,
             final IPasswordEncoder passwordEncoder
     ) {

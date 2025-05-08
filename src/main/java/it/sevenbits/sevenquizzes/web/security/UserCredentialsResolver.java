@@ -8,6 +8,9 @@ import org.springframework.web.context.request.RequestAttributes;
 import org.springframework.web.method.support.HandlerMethodArgumentResolver;
 import org.springframework.web.method.support.ModelAndViewContainer;
 
+/**
+ * User credentials resolver
+ */
 public class UserCredentialsResolver implements HandlerMethodArgumentResolver {
     @Override
     public boolean supportsParameter(final MethodParameter parameter) {
@@ -23,7 +26,7 @@ public class UserCredentialsResolver implements HandlerMethodArgumentResolver {
     ) {
         try {
             return (IUserCredentials) webRequest.getAttribute(
-                    JwtAuthInterceptor.USER_CREDENTIALS,
+                    JwtAuthInterceptor.getUserCredentials(),
                     RequestAttributes.SCOPE_REQUEST
             );
         } catch (Exception e) {

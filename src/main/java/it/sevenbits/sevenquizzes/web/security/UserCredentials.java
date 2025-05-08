@@ -8,11 +8,20 @@ import java.util.Collections;
 import java.util.LinkedHashSet;
 import java.util.Set;
 
+/**
+ * User credentials model
+ */
 public class UserCredentials implements IUserCredentials {
     private final String id;
     private final String username;
     private final Set<String> roles;
 
+    /**
+     * Default constructor
+     * @param id user id
+     * @param username user name
+     * @param roles user roles
+     */
     @JsonCreator
     public UserCredentials(
             @JsonProperty final String id,

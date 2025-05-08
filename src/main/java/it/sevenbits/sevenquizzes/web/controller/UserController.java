@@ -52,6 +52,11 @@ public class UserController {
                 .orElseGet(() -> ResponseEntity.notFound().build());
     }
 
+    /**
+     * Returns information about the user and his role
+     * @param userCredentials user credentials
+     * @return user credentials info
+     */
     @GetMapping(path = "/whoami")
     @AuthRoleRequired("USER")
     public ResponseEntity<WhoAmIResponse> get(

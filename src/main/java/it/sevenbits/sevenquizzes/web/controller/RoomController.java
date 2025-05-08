@@ -8,7 +8,6 @@ import it.sevenbits.sevenquizzes.web.model.CreateRoomRequestBody;
 import it.sevenbits.sevenquizzes.web.model.CreateRoomResponse;
 import it.sevenbits.sevenquizzes.web.model.GetRoomResponse;
 import it.sevenbits.sevenquizzes.web.model.GetRoomsResponse;
-import it.sevenbits.sevenquizzes.web.model.PlayerId;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.dao.EmptyResultDataAccessException;

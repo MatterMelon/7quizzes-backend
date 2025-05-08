@@ -11,20 +11,32 @@ import java.lang.reflect.Method;
 import java.util.HashSet;
 import java.util.Set;
 
+/**
+ * JwtAuthInterceptor
+ */
 public class JwtAuthInterceptor implements HandlerInterceptor {
-    public static String USER_CREDENTIALS = "userCredentialsAttr";
+    private static String userCredentials = "userCredentialsAttr";
 
     private final IJwtTokenService jwtService;
+    private final int tokenStartIndex = 7;
 
+    /**
+     * Default constructor
+     * @param jwtService jwt service
+     */
     public JwtAuthInterceptor(
             final IJwtTokenService jwtService
     ) {
         this.jwtService = jwtService;
     }
 
+    public static String getUserCredentials() {
+        return userCredentials;
+    }
+
     @Override
-    public boolean preHandle(@NonNull HttpServletRequest request, @NonNull HttpServletResponse response,
-                             @NonNull Object handler) {
+    public boolean preHandle(@NonNull final HttpServletRequest request, @NonNull final HttpServletResponse response,
+                             @NonNull final Object handler) {
         if (handler instanceof HandlerMethod) {
             HandlerMethod handlerMethod = (HandlerMethod) handler;
             Method method = handlerMethod.getMethod();
@@ -40,9 +52,9 @@ public class JwtAuthInterceptor implements HandlerInterceptor {
                 return null;
             }
 
-            String token = header.substring(7);
+            String token = header.substring(tokenStartIndex);
             IUserCredentials credentials = jwtService.parseToken(token);
-            request.setAttribute(USER_CREDENTIALS, credentials);
+            request.setAttribute(userCredentials, credentials);
             return credentials;
         } catch (Exception e) {
             return null;

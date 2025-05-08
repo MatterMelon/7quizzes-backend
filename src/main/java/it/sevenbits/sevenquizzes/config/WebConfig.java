@@ -10,10 +10,17 @@ import org.springframework.web.servlet.config.annotation.WebMvcConfigurer;
 
 import java.util.List;
 
+/**
+ * Web configuration
+ */
 @Configuration
 public class WebConfig implements WebMvcConfigurer {
     private final IJwtTokenService jwtTokenService;
 
+    /**
+     * Default constructor
+     * @param jwtTokenService jwtTokenService
+     */
     public WebConfig(final IJwtTokenService jwtTokenService) {
         this.jwtTokenService = jwtTokenService;
     }

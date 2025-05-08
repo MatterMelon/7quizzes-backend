@@ -1,6 +1,10 @@
 package it.sevenbits.sevenquizzes.core.service.game;
 
-import it.sevenbits.sevenquizzes.core.model.*;
+import it.sevenbits.sevenquizzes.core.model.Game;
+import it.sevenbits.sevenquizzes.core.model.GameInfo;
+import it.sevenbits.sevenquizzes.core.model.GameStatus;
+import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;

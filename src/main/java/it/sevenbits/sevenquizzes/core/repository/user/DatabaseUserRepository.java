@@ -1,14 +1,15 @@
 package it.sevenbits.sevenquizzes.core.repository.user;
 
-import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.model.User;
-import it.sevenbits.sevenquizzes.core.repository.security.IPasswordEncoder;
-import it.sevenbits.sevenquizzes.web.model.RegistrationBody;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.IncorrectResultSetColumnCountException;
 import org.springframework.jdbc.core.JdbcOperations;
 
-import java.util.*;
+import java.util.ArrayList;
+import java.util.HashMap;
+import java.util.List;
+import java.util.Map;
+import java.util.UUID;
 
 /**
  * Database user repository

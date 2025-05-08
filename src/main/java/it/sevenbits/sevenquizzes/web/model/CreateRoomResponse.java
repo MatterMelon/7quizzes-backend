@@ -2,7 +2,6 @@ package it.sevenbits.sevenquizzes.web.model;
 
 import it.sevenbits.sevenquizzes.core.model.Player;
 
-import java.util.ArrayList;
 import java.util.List;
 
 /**

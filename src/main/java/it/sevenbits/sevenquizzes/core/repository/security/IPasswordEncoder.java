@@ -1,5 +1,8 @@
 package it.sevenbits.sevenquizzes.core.repository.security;
 
+/**
+ * Password encoder
+ */
 public interface IPasswordEncoder {
     /**
      * Checks the entered password matches with the hashed password

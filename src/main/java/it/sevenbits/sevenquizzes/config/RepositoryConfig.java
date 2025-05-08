@@ -64,8 +64,13 @@ public class RepositoryConfig {
         return new DatabaseRoomRepository(jdbcOperations);
     }
 
+    /**
+     * User repository bean
+      * @param jdbcOperations jdbcOperations
+     * @return User repo bean
+     */
     @Bean
-    public IDatabaseUserRepository userRepository (@Qualifier("jdbcOperations") final JdbcOperations jdbcOperations) {
+    public IDatabaseUserRepository userRepository(@Qualifier("jdbcOperations") final JdbcOperations jdbcOperations) {
         return new DatabaseUserRepository(jdbcOperations);
     }
 }

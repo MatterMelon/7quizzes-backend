@@ -2,6 +2,9 @@ package it.sevenbits.sevenquizzes.web.security;
 
 import it.sevenbits.sevenquizzes.core.model.User;
 
+/**
+ * Jwt token service interface
+ */
 public interface IJwtTokenService {
     /**
      * Parses the token

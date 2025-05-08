@@ -12,12 +12,19 @@ import java.util.Collections;
 import java.util.Date;
 import java.util.List;
 
+/**
+ * JSON web token service
+ */
 @Service("jsonWebTokenService")
 public class JsonWebTokenService implements IJwtTokenService {
     private final JwtSettings settings;
-    private final String ROLES = "roles";
-    private final String ID = "id";
+    private final String roles = "roles";
+    private final String id = "id";
 
+    /**
+     * Default constructor
+     * @param settings jwt settings bean
+     */
     public JsonWebTokenService(final JwtSettings settings) {
         this.settings = settings;
     }
@@ -28,8 +35,8 @@ public class JsonWebTokenService implements IJwtTokenService {
                 .setSigningKey(settings.getTokenSigningKey()).parseClaimsJws(token);
 
         String subject = claims.getBody().getSubject();
-        String id = claims.getBody().get(ID, String.class);
-        List<String> roles = claims.getBody().get(ROLES, List.class);
+        String id = claims.getBody().get(this.id, String.class);
+        List<String> roles = claims.getBody().get(this.roles, List.class);
 
         return new UserCredentials(id, subject, Collections.unmodifiableList(roles));
     }
@@ -43,8 +50,8 @@ public class JsonWebTokenService implements IJwtTokenService {
                 .setIssuedAt(Date.from(now))
                 .setSubject(user.getUsername())
                 .setExpiration(Date.from(now.plus(settings.getTokenExpiredIn())));
-        claims.put(ROLES, user.getRoles());
-        claims.put(ID, user.getUserId());
+        claims.put(roles, user.getRoles());
+        claims.put(id, user.getUserId());
 
         return Jwts.builder()
                 .setClaims(claims)

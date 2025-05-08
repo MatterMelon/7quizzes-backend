@@ -13,6 +13,9 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
+/**
+ * Handles login and registration endpoints
+ */
 @RestController
 public class LoginController {
     private final IJwtTokenService jwtTokenService;
@@ -32,6 +35,11 @@ public class LoginController {
         this.loginService = loginService;
     }
 
+    /**
+     * Sign in
+     * @param login login data
+     * @return access token
+     */
     @PostMapping(value = "/signin")
     public Token create(@RequestBody final Login login) {
         User user = loginService.login(login);
@@ -39,6 +47,11 @@ public class LoginController {
         return new Token(token);
     }
 
+    /**
+     * Register a new user in the system
+     * @param registrationBody registration data
+     * @return void
+     */
     @PostMapping(value = "/signup")
     public ResponseEntity<Void> register(@RequestBody final RegistrationBody registrationBody) {
         try {

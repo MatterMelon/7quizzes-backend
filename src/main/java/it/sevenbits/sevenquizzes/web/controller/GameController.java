@@ -8,7 +8,10 @@ import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.exception.FailedToStartGameException;
 import it.sevenbits.sevenquizzes.exception.GameIsAlreadyRunningException;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
-import it.sevenbits.sevenquizzes.web.model.*;
+import it.sevenbits.sevenquizzes.web.model.GameInfoResponse;
+import it.sevenbits.sevenquizzes.web.model.GameStartResponse;
+import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
+import it.sevenbits.sevenquizzes.web.model.RulesResponse;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.dao.EmptyResultDataAccessException;
@@ -17,7 +20,6 @@ import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
 import org.springframework.web.bind.annotation.PostMapping;
-import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.SQLException;
@@ -64,7 +66,7 @@ public class GameController {
                     game.getStatus(),
                     question.getQuestionId(),
                     0,
-                    4,
+                    questionCount,
                     playerScoreInfoArrayList
             );
 

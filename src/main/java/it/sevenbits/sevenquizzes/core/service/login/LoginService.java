@@ -8,10 +8,18 @@ import it.sevenbits.sevenquizzes.exception.SignUpFailedException;
 import it.sevenbits.sevenquizzes.web.model.Login;
 import it.sevenbits.sevenquizzes.web.model.RegistrationBody;
 
+/**
+ * Login service handles login logic
+ */
 public class LoginService implements ILoginService {
     private final IDatabaseUserRepository userRepository;
     private final IPasswordEncoder passwordEncoder;
 
+    /**
+     * Default constructor
+     * @param userRepository user repo bean
+     * @param passwordEncoder password encoder
+     */
     public LoginService(
            final IDatabaseUserRepository userRepository,
            final IPasswordEncoder passwordEncoder

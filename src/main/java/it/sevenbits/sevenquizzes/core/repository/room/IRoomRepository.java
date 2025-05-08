@@ -32,6 +32,7 @@ public interface IRoomRepository {
     /**
      * Deletes player host form the room
      * @param playerId player id
+     * @return number of updated rows
      */
     int leaveRoom(String playerId);
 

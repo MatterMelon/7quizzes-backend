@@ -6,12 +6,21 @@ import org.springframework.stereotype.Component;
 import java.nio.charset.StandardCharsets;
 import java.time.Duration;
 
+/**
+ * JWT Settings
+ */
 @Component
 public class JwtSettings {
     private final String tokenIssuer;
     private final String tokenSigningKey;
     private final int aTokenDuration;
 
+    /**
+     * Default constructor
+     * @param tokenIssuer token issuer
+     * @param tokenSigningKey token signing key
+     * @param aTokenDuration token duration
+     */
     public JwtSettings(
             @Value("${jwt.issuer}") final String tokenIssuer,
             @Value("${jwt.signingKey}") final String tokenSigningKey,
