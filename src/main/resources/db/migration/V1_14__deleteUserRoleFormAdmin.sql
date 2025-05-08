@@ -1,0 +1,1 @@
+DELETE FROM user_roles WHERE role = 'USER' AND user_id  = '8e0cf009-b605-4d0e-8480-f0311a1c8283';
