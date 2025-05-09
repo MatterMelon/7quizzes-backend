@@ -6,6 +6,8 @@ import it.sevenbits.sevenquizzes.web.model.UserInfo;
 import it.sevenbits.sevenquizzes.web.model.WhoAmIResponse;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
 import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
+import org.slf4j.Logger;
+import org.slf4j.LoggerFactory;
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.GetMapping;
 import org.springframework.web.bind.annotation.PathVariable;
@@ -21,6 +23,7 @@ import java.util.stream.Collectors;
 @RestController
 public class UserController {
     private final IDatabaseUserRepository userRepositroy;
+    private static final Logger log = LoggerFactory.getLogger(UserController.class);
 
     /**
      * Default constructor
@@ -41,6 +44,7 @@ public class UserController {
         List<UserInfo> response = users.stream().map(
                 user -> new UserInfo(user.getUserId(), user.getUsername(), user.getRoles())
         ).toList();
+        log.info("Getting users list.");
         return ResponseEntity.ok(response);
     }
 
