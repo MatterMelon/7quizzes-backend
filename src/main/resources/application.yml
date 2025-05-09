@@ -1,6 +1,8 @@
 server:
   port: 8080
 spring:
+  application:
+    name: seven_quizzes
   datasource:
     jdbcUrl: jdbc:postgresql://localhost:5432/seven_quizzes
     username: seven_quizzes
@@ -10,3 +12,8 @@ jwt:
   issuer: 'dil2232@gmail.com'
   signingKey: 'talspoc120nxjsapqke1d77'
   aTokenDuration: 30
+logging:
+  file:
+    path: logs
+  level:
+    root: INFO
