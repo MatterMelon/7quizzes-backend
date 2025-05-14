@@ -50,12 +50,12 @@ public class GameService implements IGameService {
             throw new GameIsAlreadyRunningException("Game in this room is already running");
         }
 
-        Room room = roomRepository.getRoomByHostId(playerId);
-        if (room == null) {
+        Room room = roomRepository.getRoomById(roomId);
+        if (!room.getOwnerId().equals(playerId)) {
             throw new FailedToStartGameException("You must be the owner of the to start the game");
         }
 
-        Game game = gameRepository.createGame(roomId, playerId);
+        Game game = gameRepository.createGame(roomId, questionCount);
         List<Question> questions = questionRepository.pickRandomQuestions(questionCount);
         gameRepository.fillGameWithQuestions(game.getId(), questions);
         gameRepository.changeGameStatus(game.getId(), GameStatus.IN_PROGRESS);
