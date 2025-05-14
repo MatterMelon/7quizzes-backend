@@ -35,10 +35,9 @@ public class DatabaseGameRepository implements IGameRepository {
                 (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String roomId = resultSet.getString("room_id");
-                    String playerId = resultSet.getString("player_id");
-                    int totalScore = resultSet.getInt("total_score");
+                    int questionCount = resultSet.getInt("question_count");
                     String status = resultSet.getString("status");
-                    return new Game(id, roomId, playerId, totalScore, status);
+                    return new Game(id, roomId, questionCount, status);
                 });
     }
 
@@ -49,10 +48,9 @@ public class DatabaseGameRepository implements IGameRepository {
                 (resultSet, i) -> {
                     String gameId = resultSet.getString("id");
                     String roomId = resultSet.getString("room_id");
-                    String playerId = resultSet.getString("playerId");
-                    int totalScore = resultSet.getInt("total_score");
+                    int questionCount = resultSet.getInt("question_count");
                     String status = resultSet.getString("status");
-                    return new Game(gameId, roomId, playerId, totalScore, status);
+                    return new Game(gameId, roomId, questionCount, status);
                 }, id);
     }
 
@@ -64,10 +62,9 @@ public class DatabaseGameRepository implements IGameRepository {
                     (resultSet, i) -> {
                         String gameId = resultSet.getString("id");
                         String roomId = resultSet.getString("room_id");
-                        String playerId = resultSet.getString("player_id");
-                        int totalScore = resultSet.getInt("total_score");
+                        int questionCount = resultSet.getInt("question_count");
                         String status = resultSet.getString("status");
-                        return new Game(gameId, roomId, playerId, totalScore, status);
+                        return new Game(gameId, roomId, questionCount, status);
                     }, id);
         } catch (EmptyResultDataAccessException e) {
             return null;
@@ -95,7 +92,7 @@ public class DatabaseGameRepository implements IGameRepository {
     }
 
     @Override
-    public Game createGame(final String roomId, final String playerId) {
+    public Game createGame(final String roomId, final int questionCount) {
         String checkRoomSql = "SELECT 1 FROM room WHERE id = ?";
         boolean roomExists = !jdbcOperations.queryForList(checkRoomSql, roomId).isEmpty();
 
@@ -104,11 +101,11 @@ public class DatabaseGameRepository implements IGameRepository {
         }
 
         String gameId = getNextId();
-        String sql = "INSERT INTO game (id, room_id, total_score, status, player_id) VALUES (?, ?, ?, ?, ?)";
+        String sql = "INSERT INTO game (id, room_id, question_count, status) VALUES (?, ?, ?, ?)";
 
-        jdbcOperations.update(sql, gameId, roomId, 0, GameStatus.READY_TO_START, playerId);
+        jdbcOperations.update(sql, gameId, roomId, questionCount, GameStatus.READY_TO_START);
 
-        return new Game(gameId, roomId, playerId, 0, GameStatus.READY_TO_START);
+        return new Game(gameId, roomId, questionCount, GameStatus.READY_TO_START);
     }
 
     @Override

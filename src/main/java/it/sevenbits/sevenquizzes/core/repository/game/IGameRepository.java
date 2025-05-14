@@ -52,10 +52,10 @@ public interface IGameRepository {
     /**
      * Create a game
      * @param roomId room id for a game
-     * @param playerId player host id
+     * @param questionCount amount of questions for the game
      * @return game
      */
-    Game createGame(String roomId, String playerId);
+    Game createGame(String roomId, int questionCount);
 
     /**
      * Fills a game with question
