@@ -4,6 +4,7 @@ import it.sevenbits.sevenquizzes.core.model.Answer;
 import org.springframework.jdbc.core.JdbcOperations;
 
 import java.sql.SQLException;
+import java.util.Collections;
 import java.util.List;
 
 /**
@@ -27,12 +28,14 @@ public class DatabaseAnswerRepository implements IAnswerRepository {
      * @throws SQLException e
      */
     public List<Answer> getAnswerListByQuestionId(final String questionId) throws SQLException {
-        return jdbcOperations.query(
+        List<Answer> answerList = jdbcOperations.query(
                 "SELECT * from answer WHERE question_id = ?",
                 (resultSet, i) -> {
                     String id = resultSet.getString("id");
                     String text = resultSet.getString("text");
                     return new Answer(id, text, questionId);
                 }, questionId);
+        Collections.shuffle(answerList);
+        return answerList;
     }
 }
