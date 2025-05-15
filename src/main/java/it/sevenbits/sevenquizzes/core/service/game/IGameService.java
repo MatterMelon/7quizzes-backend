@@ -2,8 +2,10 @@ package it.sevenbits.sevenquizzes.core.service.game;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.GameInfo;
+import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 
 import java.sql.SQLException;
+import java.util.List;
 
 /**
  * Game service
@@ -39,4 +41,27 @@ public interface IGameService {
      * @return rules text
      */
     String getRules();
+
+    /**
+     * Gets information about players score for a certain game
+     * @param gameId game id
+     * @return score info
+     */
+    List<PlayerScoreInfo> getPlayersScore(String gameId);
+
+    /**
+     * Gets current question for a player in a game
+     * @param gameId game id
+     * @param playerId player id
+     * @return current question
+     */
+    String getCurrentQuestionIdForPlayer(String gameId, String playerId);
+
+    /**
+     * Gets a number of the question in the given game
+     * @param gameId game id
+     * @param questionId question id
+     * @return question number in the game
+     */
+    int getGameQuestionNumber(String gameId, String questionId);
 }

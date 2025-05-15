@@ -34,4 +34,11 @@ public interface IRoomService {
      * @param playerId player id
      */
     void leaveRoom(String playerId);
+
+    /**
+     * Joins a player to the room
+     * @param roomId room id
+     * @param playerId player id
+     */
+    void joinRoom(String roomId, String playerId);
 }

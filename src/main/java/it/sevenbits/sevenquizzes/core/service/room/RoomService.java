@@ -43,15 +43,23 @@ public class RoomService implements IRoomService {
 
     @Override
     public void leaveRoom(final String playerId) {
-        boolean playerNotInTheRoom = roomRepository.getRoomByHostId(playerId) == null;
-        if (playerNotInTheRoom) {
-            throw new UserNotInTheRoomExceprion("Not exists");
+        Room room = roomRepository.getRoomByPlayerId(playerId);
+        if (room == null) {
+            throw new UserNotInTheRoomExceprion("Player isn't joined to any room");
         }
         roomRepository.leaveRoom(playerId);
 
-        Room room = roomRepository.getRoomByHostId(playerId);
         if (room.getOwnerId().equals(playerId)) {
             roomRepository.deleteRoomById(room.getId());
         }
+    }
+
+    @Override
+    public void joinRoom(final String roomId, final String playerId) {
+        Room room = roomRepository.getRoomByPlayerId(playerId);
+        if (room != null) {
+            throw new UserExistsInAnotherRoomException("Leave the room first");
+        }
+        roomRepository.joinRoom(roomId, playerId);
     }
 }

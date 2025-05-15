@@ -6,8 +6,11 @@ import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
+import org.springframework.jdbc.core.RowMapper;
 
+import java.util.HashMap;
 import java.util.List;
+import java.util.Map;
 import java.util.UUID;
 
 /**
@@ -72,11 +75,9 @@ public class DatabaseGameRepository implements IGameRepository {
     }
 
     @Override
-    public void changeGameScore(final String gameId, final int score) {
-       jdbcOperations.update(
-                "UPDATE game SET total_score = ? WHERE id = ?",
-                score, gameId
-        );
+    public void changePlayerScore(final String gameId, final String playerId, final int score) {
+        String sql = "UPDATE game_user SET score = ? WHERE game_id = ? AND user_id = ?";
+       jdbcOperations.update(sql, score, gameId, playerId);
     }
 
     @Override
@@ -126,5 +127,60 @@ public class DatabaseGameRepository implements IGameRepository {
             "SELECT * FROM rules",
             (resultSet, i) -> resultSet.getString("rules")
         );
+    }
+
+    @Override
+    public Map<String, Integer> getPlayerScores(final String gameId) {
+        String sql = "SELECT user_id, score FROM game_user WHERE game_id = ?";
+        Map<String, Integer> userScores = new HashMap<>();
+
+        jdbcOperations.query(sql, (RowMapper<Map<String, Integer>>) (resultSet, i) -> {
+            while (resultSet.next()) {
+                String userId = resultSet.getString("user_id");
+                int score = resultSet.getInt("score");
+                userScores.put(userId, score);
+            }
+            return null;
+        }, gameId);
+
+        return userScores;
+    }
+
+    @Override
+    public int getPlayerScore(final String gameId, final String playerId) {
+        String sql = "SELECT score FROM game_user WHERE game_id = ? AND user_id = ?";
+        Integer result = jdbcOperations.queryForObject(sql,
+                (resultSet, i) -> resultSet.getInt("score"), gameId, playerId);
+        return result != null ? result : 0;
+    }
+
+    @Override
+    public String getCurrentQuestionForPlayer(final String gameId, final String playerId) {
+        String sql = "SELECT question_id FROM game_user WHERE game_id = ? AND user_id = ?";
+        return jdbcOperations.queryForObject(sql,
+                (resultSet, i) -> resultSet.getString("question_id")
+        );
+    }
+
+    @Override
+    public int getGameQuestionNumber(final String gameId, final String questionId) {
+        String sql = "SELECT question_number FROM game_question WHERE game_id = ? AND question_id = ?";
+        Integer result = jdbcOperations.queryForObject(sql,
+                (resultSet, i) -> resultSet.getInt("question_number")
+        );
+        if (result == null) {
+            throw new EmptyResultDataAccessException(1);
+        }
+        return result;
+    }
+
+    @Override
+    public void joinPlayersToTheGame(final String gameId, final List<String> playerIds, final String firstQuestionId) {
+        for (String playerId : playerIds) {
+            jdbcOperations.update(
+                    "INSERT INTO game_user (game_id, user_id, question_id, score) VALUES (?, ?, ?, ?)",
+                    gameId, playerId, firstQuestionId, 0
+            );
+        }
     }
 }

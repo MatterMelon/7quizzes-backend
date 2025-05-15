@@ -4,6 +4,7 @@ import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
 
 import java.util.List;
+import java.util.Map;
 
 /**
  * Game repository
@@ -30,11 +31,12 @@ public interface IGameRepository {
     Game getGameByRoomId(String id);
 
     /**
-     * Changes game's score
-     * @param score score
+     * Changes player's score in the current game
      * @param gameId game id
+     * @param playerId player id
+     * @param score score
      */
-    void changeGameScore(String gameId, int score);
+    void changePlayerScore(String gameId, String playerId, int score);
 
     /**
      * Changes a game status
@@ -69,4 +71,43 @@ public interface IGameRepository {
      * @return rules text
      */
     String getRules();
+
+    /**
+     * Gets player id and score for a game
+     * @param gameId game id
+     * @return map with player id and his score
+     */
+    Map<String, Integer> getPlayerScores(String gameId);
+
+    /**
+     * Gets score for a single player by game and player ids
+     * @param gameId game id
+     * @param playerId player id
+     * @return player score
+     */
+    int getPlayerScore(String gameId, String playerId);
+
+    /**
+     * Gets an id for a current question for the player in the game
+     * @param gameId game id
+     * @param playerId player id
+     * @return question id
+     */
+    String getCurrentQuestionForPlayer(String gameId, String playerId);
+
+    /**
+     * Gets a number of the question in the given game
+     * @param gameId game id
+     * @param questionId question id
+     * @return question number in the game
+     */
+    int getGameQuestionNumber(String gameId, String questionId);
+
+    /**
+     * Joins a player to the game
+     * @param gameId game id
+     * @param playerIds player ids
+     * @param firstQuestionId id of the first question for the player
+     */
+    void joinPlayersToTheGame(String gameId, List<String> playerIds, String firstQuestionId);
 }

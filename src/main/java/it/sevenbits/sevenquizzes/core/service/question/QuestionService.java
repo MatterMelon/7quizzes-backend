@@ -34,20 +34,23 @@ public class QuestionService implements IQuestionService {
     }
 
     @Override
-    public AnswerInfo answer(final String roomId, final String questionId, final String answerId) throws Exception {
+    public AnswerInfo answer(final String roomId, final String playerId, final String questionId, final String answerId) throws Exception {
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
+
         Game game = gameRepository.getGameByRoomId(roomId);
-        String nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
+        int playerScore = gameRepository.getPlayerScore(game.getId(), playerId);
 
         if (correctAnswerId.equals(answerId)) {
-            int newScore = game.getTotalScore() + question.getScore();
-            gameRepository.changeGameScore(game.getId(), newScore);
-            game.addScore(question.getScore());
+            int newScore = playerScore + question.getScore();
+            gameRepository.changePlayerScore(game.getId(), playerId, newScore);
         }
-
-        if (nextQuestionId == null) {
-            gameRepository.changeGameStatus(game.getId(), GameStatus.FINISHED);
+        
+        String nextQuestionId;
+        if (game.getStatus().equals(GameStatus.FINISHED)) {
+            nextQuestionId = null;
+        } else {
+            nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
         }
 
         return new AnswerInfo(game, question, nextQuestionId);

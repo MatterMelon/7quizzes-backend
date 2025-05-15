@@ -219,7 +219,7 @@ public class DatabaseGameRepositoryTest {
                 eq(gameId)
         )).thenReturn(1);
 
-        databaseGameRepository.changeGameScore(gameId, newScore);
+        databaseGameRepository.changePlayerScore(gameId, newScore);
 
         verify(mockJdbcOperations, times(1)).update(
                 eq("UPDATE game SET total_score = ? WHERE id = ?"),
@@ -239,7 +239,7 @@ public class DatabaseGameRepositoryTest {
                 eq(gameId)
         )).thenReturn(0);
 
-        databaseGameRepository.changeGameScore(gameId, newScore);
+        databaseGameRepository.changePlayerScore(gameId, newScore);
 
         int result = mockJdbcOperations.update(
                 "UPDATE game SET total_score = ? WHERE id = ?",

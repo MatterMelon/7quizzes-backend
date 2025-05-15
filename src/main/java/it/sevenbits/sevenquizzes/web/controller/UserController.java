@@ -15,7 +15,6 @@ import org.springframework.web.bind.annotation.RestController;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.stream.Collectors;
 
 /**
  * User repository
@@ -23,7 +22,7 @@ import java.util.stream.Collectors;
 @RestController
 public class UserController {
     private final IDatabaseUserRepository userRepositroy;
-    private static final Logger log = LoggerFactory.getLogger(UserController.class);
+    private static final Logger LOG = LoggerFactory.getLogger(UserController.class);
 
     /**
      * Default constructor
@@ -44,7 +43,7 @@ public class UserController {
         List<UserInfo> response = users.stream().map(
                 user -> new UserInfo(user.getUserId(), user.getUsername(), user.getRoles())
         ).toList();
-        log.info("Getting users list.");
+        LOG.info("Getting users list.");
         return ResponseEntity.ok(response);
     }
 

@@ -38,6 +38,7 @@ public class ServiceConfig {
      * @param roomRepository room repo bean
      * @param gameRepository game repo bean
      * @param questionService question service bean
+     * @param userRepository user repo bean
      * @return game service bean
      */
     @Bean
@@ -45,9 +46,10 @@ public class ServiceConfig {
             final IGameRepository gameRepository,
             final IRoomRepository roomRepository,
             final IQuestionRepository questionRepository,
-            final IQuestionService questionService
+            final IQuestionService questionService,
+            final IDatabaseUserRepository userRepository
     ) {
-        return new GameService(gameRepository, roomRepository, questionRepository, questionService);
+        return new GameService(gameRepository, roomRepository, questionRepository, questionService, userRepository);
     }
 
     /**

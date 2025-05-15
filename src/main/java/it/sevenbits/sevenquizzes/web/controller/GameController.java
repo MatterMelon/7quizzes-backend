@@ -1,7 +1,6 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.Game;
-import it.sevenbits.sevenquizzes.core.model.GameInfo;
 import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
@@ -23,7 +22,7 @@ import org.springframework.web.bind.annotation.PostMapping;
 import org.springframework.web.bind.annotation.RestController;
 
 import java.sql.SQLException;
-import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Handles game related requests
@@ -47,27 +46,27 @@ public class GameController {
     /**
      * Gets info about the game
      * @param roomId game's room id
+     * @param userCredentials user credentials
      * @return game info dto
      * @throws SQLException exception
      */
     @GetMapping(path = "rooms/{roomId}/game")
     @AuthRoleRequired("USER")
-    public ResponseEntity<GameInfoResponse> getGameInfo(@PathVariable final String roomId) throws SQLException {
+    public ResponseEntity<GameInfoResponse> getGameInfo(
+            @PathVariable final String roomId,
+            final IUserCredentials userCredentials) throws SQLException {
         try {
-            GameInfo gameInfo = gameService.getGameInfo(roomId);
-            Game game = gameInfo.getGame();
-            Question question = gameInfo.getQuestion();
-
-            PlayerScoreInfo playerScore = new PlayerScoreInfo(game.getPlayerId(), game.getTotalScore());
-            ArrayList<PlayerScoreInfo> playerScoreInfoArrayList = new ArrayList<>();
-            playerScoreInfoArrayList.add(playerScore);
+            Game game = gameService.getGameByRoomId(roomId);
+            String currentQuestionId = gameService.getCurrentQuestionIdForPlayer(game.getId(), userCredentials.getId());
+            int currentQuestionNumber = gameService.getGameQuestionNumber(game.getId(), currentQuestionId);
+            List<PlayerScoreInfo> playerScoreInfos = gameService.getPlayersScore(game.getId());
 
             GameInfoResponse response = new GameInfoResponse(
                     game.getStatus(),
-                    question.getQuestionId(),
-                    0,
-                    questionCount,
-                    playerScoreInfoArrayList
+                    currentQuestionId,
+                    currentQuestionNumber,
+                    game.getQuestionCount(),
+                    playerScoreInfos
             );
 
             return ResponseEntity.ok(response);
@@ -95,8 +94,10 @@ public class GameController {
             return ResponseEntity.ok(response);
         } catch (RoomNotFoundException e) {
             return ResponseEntity.notFound().build();
-        } catch (GameIsAlreadyRunningException | FailedToStartGameException e) {
+        } catch (GameIsAlreadyRunningException e) {
             return ResponseEntity.status(HttpStatus.CONFLICT).build();
+        } catch (FailedToStartGameException e) {
+            return ResponseEntity.status(HttpStatus.FORBIDDEN).build();
         } catch (Exception e) {
             e.printStackTrace();
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);

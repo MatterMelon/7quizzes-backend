@@ -112,12 +112,42 @@ public class DatabaseRoomRepository implements IRoomRepository {
         } catch (EmptyResultDataAccessException e) {
             return null;
         }
+    }
 
+    @Override
+    public Room getRoomByPlayerId(final String playerId) {
+        try {
+            return jdbcOperations.queryForObject(
+                    "SELECT * FROM room WHERE id = (SELECT room_id FROM room_player WHERE player_id = ? LIMIT 1)", (resultSet, i) -> {
+                        String id = resultSet.getString("id");
+                        String name = resultSet.getString("name");
+                        String ownerId = resultSet.getString("owner_id");
+                        return new Room(id, ownerId, name);
+                    }, playerId
+            );
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
     }
 
     @Override
     public void deleteRoomById(final String roomId) {
         jdbcOperations.update("DELETE FROM room WHERE id = ?", roomId);
         jdbcOperations.update("DELETE FROM room_player WHERE room_id = ?", roomId);
+    }
+
+    @Override
+    public void joinRoom(final String roomId, final String playerId) {
+        String sql = "INSERT INTO room_player (room_id, player_id) VALUES (?, ?)";
+        jdbcOperations.update(sql, roomId, playerId);
+    }
+
+    @Override
+    public List<Player> getPlayersInTheRoom(final String roomId) {
+        String sql = "SELECT * FROM room_player WHERE room_id = ?";
+        return jdbcOperations.query(sql, (resultSet, i) -> {
+            String playerId = resultSet.getString("player_id");
+            return new Player(playerId);
+        }, roomId);
     }
 }

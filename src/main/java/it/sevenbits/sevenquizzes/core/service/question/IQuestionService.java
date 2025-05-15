@@ -18,14 +18,17 @@ public interface IQuestionService {
     Question getQuestionById(String id) throws Exception;
 
     /**
-     * Answer a question. Checks if the answer is correct and if so, adds score to the game
+     * Answer a question for a player.
+     * Checks if question is the actual question for the player.
+     * Checks if  the answer is correct and if so, adds score to the game
      * @param roomId id of the room
+     * @param playerId player id
      * @param questionId id of the question
      * @param answerId answer id
      * @throws Exception e
      * @return answer response object
      */
-    AnswerInfo answer(String roomId, String questionId, String answerId) throws Exception;
+    AnswerInfo answer(String roomId, String playerId, String questionId, String answerId) throws Exception;
 
     /**
      * Returns an id of the next question
