@@ -4,20 +4,26 @@ package it.sevenbits.sevenquizzes.core.model;
  * Answer info model
  */
 public class AnswerInfo {
-    private final Game game;
+    private final boolean isQuestionCorrect;
     private final Question question;
     private final String nextQuestionId;
+    private final int playerScore;
 
     /**
      * Default constructor
-     * @param game game
+     * @param isQuestionCorrect is the question is the actual question for the player
      * @param question answered question
      * @param nextQuestionId id of the next question
      */
-    public AnswerInfo(final Game game, final Question question, final String nextQuestionId) {
-        this.game = game;
+    public AnswerInfo(final boolean isQuestionCorrect, final Question question, final String nextQuestionId, final int playerScore) {
+        this.isQuestionCorrect = isQuestionCorrect;
         this.question = question;
         this.nextQuestionId = nextQuestionId;
+        this.playerScore = playerScore;
+    }
+
+    public boolean getIsQuestionCorrect() {
+        return this.isQuestionCorrect;
     }
 
     public Question getQuestion() {
@@ -28,7 +34,7 @@ public class AnswerInfo {
         return nextQuestionId;
     }
 
-    public Game getGame() {
-        return game;
+    public int getPlayerScore() {
+        return this.playerScore;
     }
 }

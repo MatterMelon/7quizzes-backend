@@ -110,4 +110,6 @@ public interface IGameRepository {
      * @param firstQuestionId id of the first question for the player
      */
     void joinPlayersToTheGame(String gameId, List<String> playerIds, String firstQuestionId);
+
+    void changeCurrentPlayerQuestion()
 }

@@ -35,11 +35,18 @@ public class QuestionService implements IQuestionService {
 
     @Override
     public AnswerInfo answer(final String roomId, final String playerId, final String questionId, final String answerId) throws Exception {
+        Game game = gameRepository.getGameByRoomId(roomId);
+        String actualQuestionId = gameRepository.getCurrentQuestionForPlayer(game.getId(), playerId);
+
+        int playerScore = gameRepository.getPlayerScore(game.getId(), playerId);
+
+        if (!actualQuestionId.equals(questionId)) {
+            return new AnswerInfo(false, null, actualQuestionId, playerScore);
+        }
+
         Question question = questionRepository.getQuestionById(questionId);
         String correctAnswerId = question.getCorrectAnswerId();
 
-        Game game = gameRepository.getGameByRoomId(roomId);
-        int playerScore = gameRepository.getPlayerScore(game.getId(), playerId);
 
         if (correctAnswerId.equals(answerId)) {
             int newScore = playerScore + question.getScore();
@@ -53,7 +60,7 @@ public class QuestionService implements IQuestionService {
             nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
         }
 
-        return new AnswerInfo(game, question, nextQuestionId);
+        return new AnswerInfo(true, question, nextQuestionId, playerScore);
     }
 
     @Override

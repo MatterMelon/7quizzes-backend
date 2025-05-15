@@ -3,13 +3,16 @@ package it.sevenbits.sevenquizzes.web.controller;
 import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
 import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
 import it.sevenbits.sevenquizzes.web.model.AnswerIdBody;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 import it.sevenbits.sevenquizzes.web.model.QuestionDetails;
+import it.sevenbits.sevenquizzes.web.model.WrongAnswerResponse;
 import it.sevenbits.sevenquizzes.web.security.AuthRoleRequired;
+import it.sevenbits.sevenquizzes.web.security.IUserCredentials;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.http.HttpStatus;
 import org.springframework.http.ResponseEntity;
@@ -81,25 +84,34 @@ public class QuestionController {
      */
     @PostMapping(value = "/rooms/{roomId}/game/question/{questionId}/answer")
     @AuthRoleRequired("USER")
-    public ResponseEntity<AnswerResponse> answer(
+    public ResponseEntity<Object> answer(
             @PathVariable final String roomId,
             @PathVariable final String questionId,
-            @RequestBody final AnswerIdBody answerId
+            @RequestBody final AnswerIdBody answerId,
+            final IUserCredentials userCredentials
     ) {
         try {
-            AnswerInfo answerInfo = questionService.answer(roomId, questionId, answerId.getAnswerId());
-            Game game = answerInfo.getGame();
+            AnswerInfo answerInfo = questionService.answer(
+                    roomId, userCredentials.getId(), questionId, answerId.getAnswerId()
+            );
+
+            if (!answerInfo.getIsQuestionCorrect()) {
+                WrongAnswerResponse response = new WrongAnswerResponse(answerInfo.getNextQuestionId(), answerInfo.getPlayerScore());
+                return ResponseEntity.status(HttpStatus.CONFLICT).body(response);
+            }
+
             Question question = answerInfo.getQuestion();
 
             AnswerResponse response = new AnswerResponse(
                     question.getCorrectAnswerId(),
                     answerInfo.getNextQuestionId(),
-                    game.getTotalScore(),
+                    answerInfo.getPlayerScore(),
                     question.getScore()
             );
             return ResponseEntity.ok(response);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
+        // todo add catch on answer when game time is out
     }
 }
