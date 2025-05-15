@@ -185,4 +185,10 @@ public class DatabaseGameRepository implements IGameRepository {
             );
         }
     }
+
+    @Override
+    public void changeCurrentQuestion(final String gameId, final String playerId, final String newQuestionId) {
+        String sql = "UPDATE game_user SET question_id = ? WHERE game_id = ? AND user_id = ?";
+        jdbcOperations.update(sql, newQuestionId, gameId, playerId);
+    }
 }

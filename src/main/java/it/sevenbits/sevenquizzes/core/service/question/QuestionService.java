@@ -60,6 +60,8 @@ public class QuestionService implements IQuestionService {
             nextQuestionId = getNextGameQuestionId(game.getId(), questionId);
         }
 
+        gameRepository.changeCurrentQuestion(game.getId(), playerId, nextQuestionId);
+
         return new AnswerInfo(true, question, nextQuestionId, playerScore);
     }
 

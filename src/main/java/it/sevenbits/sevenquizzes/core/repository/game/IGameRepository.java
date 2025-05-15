@@ -111,5 +111,11 @@ public interface IGameRepository {
      */
     void joinPlayersToTheGame(String gameId, List<String> playerIds, String firstQuestionId);
 
-    void changeCurrentPlayerQuestion()
+    /**
+     * Changes the current question for a player
+     * @param gameId game id
+     * @param playerId player id
+     * @param newQuestionId new question id
+     */
+    void changeCurrentQuestion(String gameId, String playerId, String newQuestionId);
 }
