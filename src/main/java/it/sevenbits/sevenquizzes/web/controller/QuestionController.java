@@ -1,12 +1,11 @@
 package it.sevenbits.sevenquizzes.web.controller;
 
 import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
-import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.Question;
-import it.sevenbits.sevenquizzes.core.service.game.IGameService;
 import it.sevenbits.sevenquizzes.core.service.question.IQuestionService;
 import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
 import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
+import it.sevenbits.sevenquizzes.exception.UserExistsInAnotherRoomException;
 import it.sevenbits.sevenquizzes.web.model.AnswerIdBody;
 import it.sevenbits.sevenquizzes.web.model.AnswerResponse;
 import it.sevenbits.sevenquizzes.web.model.QuestionDetails;
@@ -80,6 +79,7 @@ public class QuestionController {
      * @param roomId room id
      * @param questionId question id
      * @param answerId answer id
+     * @param userCredentials user credentials
      * @return answer response
      */
     @PostMapping(value = "/rooms/{roomId}/game/question/{questionId}/answer")
@@ -109,6 +109,8 @@ public class QuestionController {
                     question.getScore()
             );
             return ResponseEntity.ok(response);
+        } catch (UserExistsInAnotherRoomException e) {
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
