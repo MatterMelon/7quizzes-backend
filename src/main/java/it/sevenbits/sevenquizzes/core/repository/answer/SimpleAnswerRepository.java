@@ -2,9 +2,10 @@ package it.sevenbits.sevenquizzes.core.repository.answer;
 
 import it.sevenbits.sevenquizzes.core.model.Answer;
 
+import java.sql.SQLException;
 import java.util.HashMap;
+import java.util.List;
 import java.util.Map;
-import java.util.UUID;
 
 /**
  * Simple realisation of the Answer repository
@@ -12,15 +13,9 @@ import java.util.UUID;
 public class SimpleAnswerRepository implements IAnswerRepository {
     private final Map<String, Answer> answers = new HashMap<>();
 
-    private String getNextId() {
-        return UUID.randomUUID().toString();
-    }
 
     @Override
-    public Answer createAnswer(final String text) {
-        String id = getNextId();
-        Answer newAnswer = new Answer(id, text);
-        answers.put(id, newAnswer);
-        return newAnswer;
+    public List<Answer> getAnswerListByQuestionId(final String questionId) throws SQLException {
+        return List.of();
     }
 }

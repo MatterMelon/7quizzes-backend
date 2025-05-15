@@ -5,30 +5,38 @@ package it.sevenbits.sevenquizzes.core.model;
  */
 public class Game {
     private final String id;
-    private int totalScore;
+    private final String roomId;
+    private final int questionCount;
+    private String status;
 
     /**
      * Default constructor
      * @param id game id
+     * @param roomId room id
+     * @param questionCount  amount of questions for the game
+     * @param status status of the game
      */
-    public Game(final String id) {
+    public Game(final String id, final String roomId, final int questionCount, final String status) {
         this.id = id;
-        this.totalScore = 0;
+        this.roomId = roomId;
+        this.questionCount = questionCount;
+        this.status = status;
     }
 
     public String getId() {
         return id;
     }
 
-    public int getTotalScore() {
-        return totalScore;
+    public String getRoomId() {
+        return roomId;
     }
 
-    /**
-     * Adds the score from the answered question
-     * @param score points amount
-     */
-    public void addScore(final int score) {
-        this.totalScore += score;
+    public int getQuestionCount() {
+        return questionCount;
     }
+
+    public String getStatus() {
+        return status;
+    }
+
 }

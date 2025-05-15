@@ -1,0 +1,1 @@
+ALTER TABLE room ADD player_id varchar;
