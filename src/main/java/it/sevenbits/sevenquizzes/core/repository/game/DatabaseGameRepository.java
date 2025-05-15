@@ -6,7 +6,6 @@ import it.sevenbits.sevenquizzes.core.model.Question;
 import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
-import org.springframework.jdbc.core.RowMapper;
 
 import java.util.HashMap;
 import java.util.List;
@@ -136,13 +135,10 @@ public class DatabaseGameRepository implements IGameRepository {
         String sql = "SELECT user_id, score FROM game_user WHERE game_id = ?";
         Map<String, Integer> userScores = new HashMap<>();
 
-        jdbcOperations.query(sql, (RowMapper<Map<String, Integer>>) (resultSet, i) -> {
-            while (resultSet.next()) {
-                String userId = resultSet.getString("user_id");
-                int score = resultSet.getInt("score");
-                userScores.put(userId, score);
-            }
-            return null;
+        jdbcOperations.query(sql, resultSet -> {
+            String userId = resultSet.getString("user_id");
+            int score = resultSet.getInt("score");
+            userScores.put(userId, score);
         }, gameId);
 
         return userScores;
@@ -167,15 +163,16 @@ public class DatabaseGameRepository implements IGameRepository {
 
     @Override
     public int getGameQuestionNumber(final String gameId, final String questionId) {
-        String sql = "SELECT question_number FROM game_question WHERE game_id = ? AND question_id = ?";
-        Integer result = jdbcOperations.queryForObject(sql,
-                (resultSet, i) -> resultSet.getInt("question_number"),
-                gameId, questionId
-        );
-        if (result == null) {
-            throw new EmptyResultDataAccessException(1);
+        try {
+            String sql = "SELECT question_number FROM game_question WHERE game_id = ? AND question_id = ?";
+            Integer result = jdbcOperations.queryForObject(sql,
+                    (resultSet, i) -> resultSet.getInt("question_number"),
+                    gameId, questionId
+            );
+            return result != null ? result : 0;
+        } catch (EmptyResultDataAccessException e) {
+            return 0;
         }
-        return result;
     }
 
     @Override
