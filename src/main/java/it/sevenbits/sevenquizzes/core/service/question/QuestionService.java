@@ -4,9 +4,12 @@ import it.sevenbits.sevenquizzes.core.model.AnswerInfo;
 import it.sevenbits.sevenquizzes.core.model.Game;
 import it.sevenbits.sevenquizzes.core.model.GameStatus;
 import it.sevenbits.sevenquizzes.core.model.Question;
+import it.sevenbits.sevenquizzes.core.model.Room;
 import it.sevenbits.sevenquizzes.core.repository.game.IGameRepository;
 import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
+import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
+import it.sevenbits.sevenquizzes.exception.UserExistsInAnotherRoomException;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -17,15 +20,21 @@ import java.util.List;
 public class QuestionService implements IQuestionService {
     private final IQuestionRepository questionRepository;
     private final IGameRepository gameRepository;
+    private final IRoomRepository roomRepository;
 
     /**
      * Default constructor
      * @param questionRepository question repository bean
      * @param gameRepository game repository bean
+     * @param roomRepository room repo bean
      */
-    public QuestionService(final IQuestionRepository questionRepository, final IGameRepository gameRepository) {
+    public QuestionService(
+            final IQuestionRepository questionRepository,
+            final IGameRepository gameRepository,
+            final IRoomRepository roomRepository) {
         this.questionRepository = questionRepository;
         this.gameRepository = gameRepository;
+        this.roomRepository = roomRepository;
     }
 
     @Override
@@ -35,6 +44,13 @@ public class QuestionService implements IQuestionService {
 
     @Override
     public AnswerInfo answer(final String roomId, final String playerId, final String questionId, final String answerId) throws Exception {
+        Room room  = roomRepository.getRoomByPlayerId(playerId);
+        boolean isPlayerInThisRoom = room != null && room.getId().equals(roomId);
+
+        if (!isPlayerInThisRoom) {
+            throw new UserExistsInAnotherRoomException("Cannot answer in this room");
+        }
+
         Game game = gameRepository.getGameByRoomId(roomId);
         String actualQuestionId = gameRepository.getCurrentQuestionForPlayer(game.getId(), playerId);
 
