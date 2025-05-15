@@ -90,6 +90,8 @@ public class DatabaseGameRepository implements IGameRepository {
     @Override
     public void deleteGame(final String gameId) {
         jdbcOperations.update("DELETE FROM game WHERE id = ?", gameId);
+        jdbcOperations.update("DELETE FROM game_question WHERE game_id  = ?", gameId);
+        jdbcOperations.update("DELETE FROM game_user WHERE game_id  = ?", gameId);
     }
 
     @Override
