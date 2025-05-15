@@ -25,11 +25,15 @@ public class ServiceConfig {
      *  question service bean
      * @param questionRepository question repo bean
      * @param gameRepository game repo bean
+     * @param roomRepository room repo bean
      * @return question service bean
      */
     @Bean
-    public IQuestionService questionService(final IQuestionRepository questionRepository, final IGameRepository gameRepository) {
-        return new QuestionService(questionRepository, gameRepository);
+    public IQuestionService questionService(
+            final IQuestionRepository questionRepository,
+            final IGameRepository gameRepository,
+            final IRoomRepository roomRepository) {
+        return new QuestionService(questionRepository, gameRepository, roomRepository);
     }
 
     /**
