@@ -36,7 +36,7 @@ public class RoomService implements IRoomService {
 
     @Override
     public Room createRoom(final String name, final String playerId) {
-        if (roomRepository.getRoomByHostId(playerId) != null) {
+        if (roomRepository.getRoomByPlayerId(playerId) != null) {
             throw new UserExistsInAnotherRoomException("Player with provided id in another room, need to leave first");
         }
         return roomRepository.createRoom(name, playerId);
