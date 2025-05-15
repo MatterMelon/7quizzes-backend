@@ -95,6 +95,27 @@ public class RoomController {
     }
 
     /**
+     * Join player to the room
+     * @param id room id
+     * @param userCredentials user credentials
+     * @return void
+     */
+    @PostMapping(value = "/rooms/{id}/join")
+    @AuthRoleRequired("USER")
+    public ResponseEntity<Void> joinRoom(@PathVariable final String id, final IUserCredentials userCredentials) {
+        try {
+            roomService.joinRoom(id, userCredentials.getId());
+            return ResponseEntity.ok().build();
+        } catch (UserExistsInAnotherRoomException e) {
+            return new ResponseEntity<>(HttpStatus.CONFLICT);
+        } catch (EmptyResultDataAccessException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
+        } catch (Exception e) {
+            return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
+        }
+    }
+
+    /**
      * Delete a player form a room
      * @param userCredentials user credentials
      * @return void

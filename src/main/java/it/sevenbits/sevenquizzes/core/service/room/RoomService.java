@@ -5,6 +5,7 @@ import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.core.repository.user.IDatabaseUserRepository;
 import it.sevenbits.sevenquizzes.exception.UserNotInTheRoomExceprion;
 import it.sevenbits.sevenquizzes.exception.UserExistsInAnotherRoomException;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.util.List;
 
@@ -56,10 +57,16 @@ public class RoomService implements IRoomService {
 
     @Override
     public void joinRoom(final String roomId, final String playerId) {
-        Room room = roomRepository.getRoomByPlayerId(playerId);
-        if (room != null) {
+        boolean isPlayerOccupied = roomRepository.getRoomByPlayerId(playerId) != null;
+        if (isPlayerOccupied) {
             throw new UserExistsInAnotherRoomException("Leave the room first");
         }
-        roomRepository.joinRoom(roomId, playerId);
+
+        boolean isRoomExists = roomRepository.getRoomById(roomId) != null;
+        if (isRoomExists) {
+            roomRepository.joinRoom(roomId, playerId);
+        } else {
+            throw new EmptyResultDataAccessException(1);
+        }
     }
 }
