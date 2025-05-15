@@ -7,6 +7,9 @@ import it.sevenbits.sevenquizzes.exception.RoomNotFoundException;
 import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
 
+import java.sql.Timestamp;
+import java.time.OffsetDateTime;
+import java.time.ZoneOffset;
 import java.util.HashMap;
 import java.util.List;
 import java.util.Map;
@@ -17,6 +20,7 @@ import java.util.UUID;
  */
 public class DatabaseGameRepository implements IGameRepository {
     private JdbcOperations jdbcOperations;
+    private final int secondsPerQuestion = 30;
 
     private String getNextId() {
         return UUID.randomUUID().toString();
@@ -39,7 +43,10 @@ public class DatabaseGameRepository implements IGameRepository {
                     String roomId = resultSet.getString("room_id");
                     int questionCount = resultSet.getInt("question_count");
                     String status = resultSet.getString("status");
-                    return new Game(id, roomId, questionCount, status);
+                    Timestamp timestamp = resultSet.getTimestamp("start_date_time");
+                    OffsetDateTime startDateTime = timestamp.toInstant().atOffset(ZoneOffset.UTC);
+                    int timeLimit = resultSet.getInt("time_limit");
+                    return new Game(id, roomId, questionCount, status, startDateTime, timeLimit);
                 });
     }
 
@@ -52,7 +59,10 @@ public class DatabaseGameRepository implements IGameRepository {
                     String roomId = resultSet.getString("room_id");
                     int questionCount = resultSet.getInt("question_count");
                     String status = resultSet.getString("status");
-                    return new Game(gameId, roomId, questionCount, status);
+                    Timestamp timestamp = resultSet.getTimestamp("start_date_time");
+                    OffsetDateTime startDateTime = timestamp.toInstant().atOffset(ZoneOffset.UTC);
+                    int timeLimit = resultSet.getInt("time_limit");
+                    return new Game(gameId, roomId, questionCount, status, startDateTime, timeLimit);
                 }, id);
     }
 
@@ -66,7 +76,10 @@ public class DatabaseGameRepository implements IGameRepository {
                         String roomId = resultSet.getString("room_id");
                         int questionCount = resultSet.getInt("question_count");
                         String status = resultSet.getString("status");
-                        return new Game(gameId, roomId, questionCount, status);
+                        Timestamp timestamp = resultSet.getTimestamp("start_date_time");
+                        OffsetDateTime startDateTime = timestamp.toInstant().atOffset(ZoneOffset.UTC);
+                        int timeLimit = resultSet.getInt("time_limit");
+                        return new Game(gameId, roomId, questionCount, status, startDateTime, timeLimit);
                     }, id);
         } catch (EmptyResultDataAccessException e) {
             return null;
@@ -103,11 +116,24 @@ public class DatabaseGameRepository implements IGameRepository {
         }
 
         String gameId = getNextId();
-        String sql = "INSERT INTO game (id, room_id, question_count, status) VALUES (?, ?, ?, ?)";
+        int timeLimit = questionCount * secondsPerQuestion;
+        OffsetDateTime startDateTime = OffsetDateTime.now(ZoneOffset.UTC);
 
-        jdbcOperations.update(sql, gameId, roomId, questionCount, GameStatus.READY_TO_START);
+        String sql = "INSERT INTO game " +
+                "(id, room_id, question_count, status, start_date_time, time_limit)" +
+                " VALUES (?, ?, ?, ?, ?, ?)";
 
-        return new Game(gameId, roomId, questionCount, GameStatus.READY_TO_START);
+        jdbcOperations.update(
+                sql,
+                gameId,
+                roomId,
+                questionCount,
+                GameStatus.READY_TO_START,
+                startDateTime,
+                timeLimit
+        );
+
+        return new Game(gameId, roomId, questionCount, GameStatus.READY_TO_START, startDateTime, timeLimit);
     }
 
     @Override
