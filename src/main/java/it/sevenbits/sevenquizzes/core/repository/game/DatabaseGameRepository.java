@@ -160,7 +160,8 @@ public class DatabaseGameRepository implements IGameRepository {
     public String getCurrentQuestionForPlayer(final String gameId, final String playerId) {
         String sql = "SELECT question_id FROM game_user WHERE game_id = ? AND user_id = ?";
         return jdbcOperations.queryForObject(sql,
-                (resultSet, i) -> resultSet.getString("question_id")
+                (resultSet, i) -> resultSet.getString("question_id"),
+                gameId, playerId
         );
     }
 
@@ -168,7 +169,8 @@ public class DatabaseGameRepository implements IGameRepository {
     public int getGameQuestionNumber(final String gameId, final String questionId) {
         String sql = "SELECT question_number FROM game_question WHERE game_id = ? AND question_id = ?";
         Integer result = jdbcOperations.queryForObject(sql,
-                (resultSet, i) -> resultSet.getInt("question_number")
+                (resultSet, i) -> resultSet.getInt("question_number"),
+                gameId, questionId
         );
         if (result == null) {
             throw new EmptyResultDataAccessException(1);
