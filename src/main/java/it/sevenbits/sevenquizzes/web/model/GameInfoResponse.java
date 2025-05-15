@@ -1,6 +1,6 @@
 package it.sevenbits.sevenquizzes.web.model;
 
-import java.util.ArrayList;
+import java.util.List;
 
 /**
  * Model for a Game Info response
@@ -10,7 +10,7 @@ public class GameInfoResponse {
     private final String questionId;
     private final int questionNumber;
     private final int questionsCount;
-    private final ArrayList<PlayerScoreInfo> playersScore;
+    private final List<PlayerScoreInfo> playersScore;
 
     /**
      * Default constructor
@@ -25,7 +25,7 @@ public class GameInfoResponse {
             final String questionId,
             final int questionNumber,
             final int questionCount,
-            final ArrayList<PlayerScoreInfo> playersScore
+            final List<PlayerScoreInfo> playersScore
     ) {
         this.status = status;
         this.questionId = questionId;
@@ -50,7 +50,7 @@ public class GameInfoResponse {
         return questionNumber;
     }
 
-    public ArrayList<PlayerScoreInfo> getPlayersScore() {
+    public List<PlayerScoreInfo> getPlayersScore() {
         return playersScore;
     }
 }
