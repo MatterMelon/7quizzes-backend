@@ -60,7 +60,7 @@ public class GameService implements IGameService {
         }
 
         List<Question> questions = questionRepository.pickRandomQuestions(questionCount);
-        String firstQuestionId = questions.getFirst().getQuestionId();
+        String firstQuestionId = questions.get(0).getQuestionId();
 
         Game game = gameRepository.createGame(roomId, questionCount);
         gameRepository.fillGameWithQuestions(game.getId(), questions);
