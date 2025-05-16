@@ -14,6 +14,7 @@ public class AnswerInfo {
      * @param isQuestionCorrect is the question is the actual question for the player
      * @param question answered question
      * @param nextQuestionId id of the next question
+     * @param playerScore player score
      */
     public AnswerInfo(final boolean isQuestionCorrect, final Question question, final String nextQuestionId, final int playerScore) {
         this.isQuestionCorrect = isQuestionCorrect;
