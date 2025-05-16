@@ -15,6 +15,7 @@ import it.sevenbits.sevenquizzes.core.service.room.IRoomService;
 import it.sevenbits.sevenquizzes.core.service.room.RoomService;
 import org.springframework.context.annotation.Bean;
 import org.springframework.context.annotation.Configuration;
+import org.springframework.scheduling.TaskScheduler;
 
 /**
  * Service config
@@ -43,6 +44,7 @@ public class ServiceConfig {
      * @param gameRepository game repo bean
      * @param questionService question service bean
      * @param userRepository user repo bean
+     * @param taskScheduler task scheduler bean
      * @return game service bean
      */
     @Bean
@@ -51,9 +53,17 @@ public class ServiceConfig {
             final IRoomRepository roomRepository,
             final IQuestionRepository questionRepository,
             final IQuestionService questionService,
-            final IDatabaseUserRepository userRepository
+            final IDatabaseUserRepository userRepository,
+            final TaskScheduler taskScheduler
     ) {
-        return new GameService(gameRepository, roomRepository, questionRepository, questionService, userRepository);
+        return new GameService(
+                gameRepository,
+                roomRepository,
+                questionRepository,
+                questionService,
+                userRepository,
+                taskScheduler
+        );
     }
 
     /**

@@ -5,6 +5,7 @@ import it.sevenbits.sevenquizzes.core.model.GameInfo;
 import it.sevenbits.sevenquizzes.web.model.PlayerScoreInfo;
 
 import java.sql.SQLException;
+import java.time.Instant;
 import java.util.List;
 
 /**
@@ -64,4 +65,17 @@ public interface IGameService {
      * @return question number in the game
      */
     int getGameQuestionNumber(String gameId, String questionId);
+
+    /**
+     * Schedule a game end
+     * @param gameId game id
+     * @param endTime end time
+     */
+    void scheduleGameEnd(String gameId, Instant endTime);
+
+    /**
+     * Cancel scheduled game end
+     * @param gameId game id
+     */
+    void cancelScheduledGameEnd(String gameId);
 }
