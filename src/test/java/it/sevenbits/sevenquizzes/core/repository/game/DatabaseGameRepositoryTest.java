@@ -9,6 +9,7 @@ import org.springframework.dao.EmptyResultDataAccessException;
 import org.springframework.jdbc.core.JdbcOperations;
 import org.springframework.jdbc.core.RowMapper;
 
+import java.time.OffsetDateTime;
 import java.util.*;
 
 import static org.junit.jupiter.api.Assertions.*;
@@ -74,12 +75,16 @@ public class DatabaseGameRepositoryTest {
         String mockGameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
+        OffsetDateTime mockStartDateTime = OffsetDateTime.now();
+        int mockTimeLimit = 200;
 
         Game mockGame = new Game(
                 mockGameId,
                 mockRoomId,
                 mockQuestionCount,
-                GameStatus.READY_TO_START
+                GameStatus.READY_TO_START,
+                mockStartDateTime,
+                mockTimeLimit
         );
 
         when(mockJdbcOperations.queryForObject(
@@ -102,12 +107,16 @@ public class DatabaseGameRepositoryTest {
         String mockGameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
+        OffsetDateTime mockStartDateTime = OffsetDateTime.now();
+        int mockTimeLimit = 200;
 
         Game mockGame = new Game(
                 mockGameId,
                 mockRoomId,
                 mockQuestionCount,
-                GameStatus.READY_TO_START
+                GameStatus.READY_TO_START,
+                mockStartDateTime,
+                mockTimeLimit
         );
 
         when(mockJdbcOperations.queryForObject(
@@ -143,13 +152,17 @@ public class DatabaseGameRepositoryTest {
         String mockGameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
+        OffsetDateTime mockStartDateTime = OffsetDateTime.now();
+        int mockTimeLimit = 200;
 
 
         Game mockGame = new Game(
                 mockGameId,
                 mockRoomId,
                 mockQuestionCount,
-                GameStatus.READY_TO_START
+                GameStatus.READY_TO_START,
+                mockStartDateTime,
+                mockTimeLimit
         );
 
         when(mockJdbcOperations.queryForObject(
@@ -172,12 +185,16 @@ public class DatabaseGameRepositoryTest {
         String mockGameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
+        OffsetDateTime mockStartDateTime = OffsetDateTime.now();
+        int mockTimeLimit = 200;
 
         Game mockGame = new Game(
                 mockGameId,
                 mockRoomId,
                 mockQuestionCount,
-                GameStatus.READY_TO_START
+                GameStatus.READY_TO_START,
+                mockStartDateTime,
+                mockTimeLimit
         );
 
         when(mockJdbcOperations.queryForObject(
@@ -211,38 +228,42 @@ public class DatabaseGameRepositoryTest {
     @Test
     public void changeGameScore_updatesSuccessfully() {
         String gameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
+        String mockPlayerId = "1d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         int newScore = 100;
 
         when(mockJdbcOperations.update(
-                eq("UPDATE game SET total_score = ? WHERE id = ?"),
+                eq("UPDATE game_user SET score = ? WHERE game_id = ? AND user_id = ?"),
                 eq(newScore),
-                eq(gameId)
+                eq(gameId),
+                eq(mockPlayerId)
         )).thenReturn(1);
 
-        databaseGameRepository.changePlayerScore(gameId, newScore);
+        databaseGameRepository.changePlayerScore(gameId, mockPlayerId, newScore);
 
         verify(mockJdbcOperations, times(1)).update(
-                eq("UPDATE game SET total_score = ? WHERE id = ?"),
+                eq("UPDATE game_user SET score = ? WHERE game_id = ? AND user_id = ?"),
                 eq(newScore),
-                eq(gameId)
+                eq(gameId),
+                eq(mockPlayerId)
         );
     }
 
     @Test
     public void changeGameScore_gameNotExits() {
         String gameId = "8d4fdd17-41ab-46a5-8e77-aec1b151b19d";
+        String mockPlayerId = "1d4fdd17-41ab-46a5-8e77-aec1b151b19d";
         int newScore = 100;
 
         when(mockJdbcOperations.update(
-                eq("UPDATE game SET total_score = ? WHERE id = ?"),
+                eq("UPDATE game_user SET score = ? WHERE game_id = ? AND user_id = ?"),
                 eq(newScore),
                 eq(gameId)
         )).thenReturn(0);
 
-        databaseGameRepository.changePlayerScore(gameId, newScore);
+        databaseGameRepository.changePlayerScore(gameId, mockPlayerId, newScore);
 
         int result = mockJdbcOperations.update(
-                "UPDATE game SET total_score = ? WHERE id = ?",
+                "UPDATE game_user SET score = ? WHERE game_id = ? AND user_id = ?",
                 newScore,
                 gameId
         );
@@ -333,6 +354,7 @@ public class DatabaseGameRepositoryTest {
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
         String mockGameStatus = GameStatus.READY_TO_START;
+        int mockTimeLimit = 120;
 
         List<Map<String, Object>> mockRoomCheckResult = new ArrayList<>();
         mockRoomCheckResult.add(Collections.singletonMap("1", 1));
@@ -340,13 +362,17 @@ public class DatabaseGameRepositoryTest {
         String sqlSelect = "SELECT 1 FROM room WHERE id = ?";
         when(mockJdbcOperations.queryForList(sqlSelect, mockRoomId)).thenReturn(mockRoomCheckResult);
 
-        String sqlUpdate = "INSERT INTO game (id, room_id, question_count, status) VALUES (?, ?, ?, ?)";
+        String sqlUpdate = "INSERT INTO game " +
+                "(id, room_id, question_count, status, start_date_time, time_limit)" +
+                " VALUES (?, ?, ?, ?, ?, ?)";
         when(mockJdbcOperations.update(
                 eq(sqlUpdate),
                 anyString(),
                 eq(mockRoomId),
                 eq(mockQuestionCount),
-                eq(mockGameStatus)
+                eq(mockGameStatus),
+                any(OffsetDateTime.class),
+                eq(mockTimeLimit)
         )).thenReturn(1);
 
         databaseGameRepository.createGame(mockRoomId, mockQuestionCount);
@@ -356,7 +382,9 @@ public class DatabaseGameRepositoryTest {
                 anyString(),
                 eq(mockRoomId),
                 eq(mockQuestionCount),
-                eq(mockGameStatus)
+                eq(mockGameStatus),
+                any(OffsetDateTime.class),
+                eq(mockTimeLimit)
         );
     }
 
@@ -365,6 +393,7 @@ public class DatabaseGameRepositoryTest {
         String mockRoomId = "7s2vgd23-41ab-46a5-8e77-aec1b151b19d";
         int mockQuestionCount = 4;
         String mockGameStatus = GameStatus.READY_TO_START;
+        int mockTimeLimit = 120;
 
         List<Map<String, Object>> mockRoomCheckResult = new ArrayList<>();
         mockRoomCheckResult.add(Collections.singletonMap("1", 1));
@@ -372,13 +401,17 @@ public class DatabaseGameRepositoryTest {
         String sqlSelect = "SELECT 1 FROM room WHERE id = ?";
         when(mockJdbcOperations.queryForList(sqlSelect, mockRoomId)).thenReturn(mockRoomCheckResult);
 
-        String sqlUpdate = "INSERT INTO game (id, room_id, question_count, status) VALUES (?, ?, ?, ?)";
+        String sqlUpdate = "INSERT INTO game " +
+                "(id, room_id, question_count, status, start_date_time, time_limit)" +
+                " VALUES (?, ?, ?, ?, ?, ?)";
         when(mockJdbcOperations.update(
                 eq(sqlUpdate),
                 anyString(),
                 eq(mockRoomId),
                 eq(mockQuestionCount),
-                eq(mockGameStatus)
+                eq(mockGameStatus),
+                any(OffsetDateTime.class),
+                eq(mockTimeLimit)
         )).thenReturn(1);
 
         databaseGameRepository.createGame(mockRoomId, mockQuestionCount);
@@ -393,7 +426,9 @@ public class DatabaseGameRepositoryTest {
                 anyString(),
                 eq(mockRoomId),
                 eq(mockQuestionCount),
-                eq(mockGameStatus)
+                eq(mockGameStatus),
+                any(OffsetDateTime.class),
+                eq(mockTimeLimit)
         );
     }
 
