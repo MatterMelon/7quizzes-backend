@@ -111,9 +111,10 @@ public class QuestionController {
             return ResponseEntity.ok(response);
         } catch (UserExistsInAnotherRoomException e) {
             return new ResponseEntity<>(HttpStatus.CONFLICT);
+        } catch (EmptyResultDataAccessException e) {
+            return new ResponseEntity<>(HttpStatus.NOT_FOUND);
         } catch (Exception e) {
             return new ResponseEntity<>(HttpStatus.INTERNAL_SERVER_ERROR);
         }
-        // todo add catch on answer when game time is out
     }
 }

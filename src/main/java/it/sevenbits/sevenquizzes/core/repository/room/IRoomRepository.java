@@ -70,4 +70,11 @@ public interface IRoomRepository {
      * @return players in the room
      */
     List<Player> getPlayersInTheRoom(String roomId);
+
+    /**
+     * Checks if room has a running game
+     * @param roomId room id
+     * @return true if room has a running game and false otherwise
+     */
+    boolean hasRunningGame(String roomId);
 }

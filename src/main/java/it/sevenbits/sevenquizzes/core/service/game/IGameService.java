@@ -78,4 +78,11 @@ public interface IGameService {
      * @param gameId game id
      */
     void cancelScheduledGameEnd(String gameId);
+
+    /**
+     * gets running game by room id
+     * @param roomId room id
+     * @return game
+     */
+    Game getRunningGameByRoomId(String roomId);
 }

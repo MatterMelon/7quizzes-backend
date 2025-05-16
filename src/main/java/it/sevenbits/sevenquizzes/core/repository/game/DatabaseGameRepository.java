@@ -216,4 +216,44 @@ public class DatabaseGameRepository implements IGameRepository {
         String sql = "UPDATE game_user SET question_id = ? WHERE game_id = ? AND user_id = ?";
         jdbcOperations.update(sql, newQuestionId, gameId, playerId);
     }
+
+    @Override
+    public Game getRunningGameByRoomId(final String roomId) {
+        try {
+            String sql = "SELECT * from game WHERE room_id = ? AND status = 'IN_PROGRESS'";
+            return jdbcOperations.queryForObject(
+                    sql,
+                    (resultSet, i) -> {
+                        String gameId = resultSet.getString("id");
+                        int questionCount = resultSet.getInt("question_count");
+                        String status = resultSet.getString("status");
+                        Timestamp timestamp = resultSet.getTimestamp("start_date_time");
+                        OffsetDateTime startDateTime = timestamp.toInstant().atOffset(ZoneOffset.UTC);
+                        int timeLimit = resultSet.getInt("time_limit");
+                        return new Game(gameId, roomId, questionCount, status, startDateTime, timeLimit);
+                    }, roomId);
+        } catch (EmptyResultDataAccessException e) {
+            return null;
+        }
+    }
+
+    @Override
+    public boolean haveAllPlayersAnswered(final String gameId) {
+        String getPlayersCountSql = "SELECT COUNT(*) FROM game_user WHERE game_id = ?";
+        Integer playersCount = jdbcOperations.queryForObject(
+                getPlayersCountSql,
+                Integer.class,
+                gameId
+        );
+
+        String getAnsweredPlayersCountSql = "SELECT COUNT(*) " +
+                "FROM game_user WHERE game_id = ? AND question_id IS NULL";
+        Integer answeredPlayersCount = jdbcOperations.queryForObject(
+                getAnsweredPlayersCountSql,
+                Integer.class,
+                gameId
+        );
+
+        return playersCount != null && playersCount.equals(answeredPlayersCount);
+    }
 }

@@ -56,7 +56,7 @@ public class GameController {
             @PathVariable final String roomId,
             final IUserCredentials userCredentials) throws SQLException {
         try {
-            Game game = gameService.getGameByRoomId(roomId);
+            Game game = gameService.getRunningGameByRoomId(roomId);
             String currentQuestionId = gameService.getCurrentQuestionIdForPlayer(game.getId(), userCredentials.getId());
             int currentQuestionNumber = gameService.getGameQuestionNumber(game.getId(), currentQuestionId);
             List<PlayerScoreInfo> playerScoreInfos = gameService.getPlayersScore(game.getId());

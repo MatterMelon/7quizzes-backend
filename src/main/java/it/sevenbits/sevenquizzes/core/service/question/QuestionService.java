@@ -10,6 +10,7 @@ import it.sevenbits.sevenquizzes.core.repository.question.IQuestionRepository;
 import it.sevenbits.sevenquizzes.core.repository.room.IRoomRepository;
 import it.sevenbits.sevenquizzes.exception.QuestionNotFoundException;
 import it.sevenbits.sevenquizzes.exception.UserExistsInAnotherRoomException;
+import org.springframework.dao.EmptyResultDataAccessException;
 
 import java.sql.SQLException;
 import java.util.List;
@@ -51,7 +52,11 @@ public class QuestionService implements IQuestionService {
             throw new UserExistsInAnotherRoomException("Cannot answer in this room");
         }
 
-        Game game = gameRepository.getGameByRoomId(roomId);
+        Game game = gameRepository.getRunningGameByRoomId(roomId);
+        if (game == null) {
+            throw new EmptyResultDataAccessException(1);
+        }
+
         String actualQuestionId = gameRepository.getCurrentQuestionForPlayer(game.getId(), playerId);
 
         int playerScore = gameRepository.getPlayerScore(game.getId(), playerId);
@@ -67,6 +72,7 @@ public class QuestionService implements IQuestionService {
         if (correctAnswerId.equals(answerId)) {
             int newScore = playerScore + question.getScore();
             gameRepository.changePlayerScore(game.getId(), playerId, newScore);
+            playerScore = newScore;
         }
         
         String nextQuestionId;
@@ -77,6 +83,11 @@ public class QuestionService implements IQuestionService {
         }
 
         gameRepository.changeCurrentQuestion(game.getId(), playerId, nextQuestionId);
+
+        boolean haveAllPlayersAnswered = gameRepository.haveAllPlayersAnswered(game.getId());
+        if (haveAllPlayersAnswered) {
+            gameRepository.changeGameStatus(game.getId(), GameStatus.FINISHED);
+        }
 
         return new AnswerInfo(true, question, nextQuestionId, playerScore);
     }
@@ -93,7 +104,7 @@ public class QuestionService implements IQuestionService {
 
     @Override
     public Question getGameQuestionById(final String roomId, final String questionId) throws Exception {
-        Game game = gameRepository.getGameByRoomId(roomId);
+        Game game = gameRepository.getRunningGameByRoomId(roomId);
 
         List<Question> gameQuestions = questionRepository.getQuestionsByGameId(game.getId());
         List<String> gameQuestionIds = gameQuestions.stream()

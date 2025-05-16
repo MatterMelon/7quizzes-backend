@@ -66,7 +66,9 @@ public class GameService implements IGameService {
 
     @Override
     public String start(final String roomId, final String playerId, final int questionCount) throws SQLException {
-        if (gameRepository.getGameByRoomId(roomId) != null) {
+        boolean isAlreadyRunning = roomRepository.hasRunningGame(roomId);
+
+        if (isAlreadyRunning) {
             throw new GameIsAlreadyRunningException("Game in this room is already running");
         }
 
@@ -100,7 +102,7 @@ public class GameService implements IGameService {
 
     @Override
     public GameInfo getGameInfo(final String roomId) throws SQLException {
-        Game game = getGameByRoomId(roomId);
+        Game game = gameRepository.getRunningGameByRoomId(roomId);
         if (game == null) {
             throw new EmptyResultDataAccessException(1);
         }
@@ -154,6 +156,16 @@ public class GameService implements IGameService {
         if (future != null) {
             future.cancel(false);
         }
+    }
+
+    @Override
+    public Game getRunningGameByRoomId(final String roomId) {
+        Game game = gameRepository.getRunningGameByRoomId(roomId);
+        if (game == null) {
+            throw new EmptyResultDataAccessException(1);
+        }
+
+        return game;
     }
 
 

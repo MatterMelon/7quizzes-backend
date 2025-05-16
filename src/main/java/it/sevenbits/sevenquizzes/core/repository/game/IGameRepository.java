@@ -118,4 +118,18 @@ public interface IGameRepository {
      * @param newQuestionId new question id
      */
     void changeCurrentQuestion(String gameId, String playerId, String newQuestionId);
+
+    /**
+     * Gets ruuning game by room id
+     * @param roomId room id
+     * @return Running game or null if it doesn't exist
+     */
+    Game getRunningGameByRoomId(String roomId);
+
+    /**
+     * Checks if all players in the game answered their questions
+     * @param gameId game id
+     * @return true if they've answered
+     */
+    boolean haveAllPlayersAnswered(String gameId);
 }

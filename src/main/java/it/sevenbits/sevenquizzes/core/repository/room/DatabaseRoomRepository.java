@@ -150,4 +150,13 @@ public class DatabaseRoomRepository implements IRoomRepository {
             return new Player(playerId);
         }, roomId);
     }
+
+    @Override
+    public boolean hasRunningGame(final String roomId) {
+        String sql = "SELECT COUNT(*) AS count FROM game WHERE room_id = ? AND status = 'IN_PROGRESS'";
+        List<Integer> result = jdbcOperations.query(sql, (resultSet, i) -> resultSet.getInt("count"), roomId);
+        int count = result.get(0);
+
+        return count > 0;
+    }
 }
